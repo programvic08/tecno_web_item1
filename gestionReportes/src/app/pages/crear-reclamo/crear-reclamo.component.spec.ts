@@ -1,5 +1,8 @@
 import { FechaNoFuturaDirective } from '../../shared/directives/fecha-no-futura.directive';
-import { of, Subject, throwError } from 'rxjs';
+import { FechaCortaPipe } from '../../shared/pipes/fecha-corta.pipe';
+import { Observable, of, Subject, throwError } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
+import { USUARIO_CIUDADANO_PRUEBA } from '../../testing/usuarios-prueba';
 import { DireccionSugerencia, GeocodingService } from '../../core/services/geocoding.service';
 import { DireccionAutocompleteComponent } from '../../shared/components/direccion-autocomplete/direccion-autocomplete.component';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -21,7 +24,7 @@ describe('CrearReclamoComponent', () => {
     route = { snapshot: { queryParamMap: convertToParamMap({}) } };
     router = jasmine.createSpyObj('Router', ['navigate']);
     await TestBed.configureTestingModule({
-      declarations: [FechaNoFuturaDirective, CrearReclamoComponent, DireccionAutocompleteComponent],
+      declarations: [FechaNoFuturaDirective, CrearReclamoComponent, DireccionAutocompleteComponent, FechaCortaPipe],
       imports: [FormsModule],
       providers: [
         ReclamoService,
@@ -96,6 +99,36 @@ describe('CrearReclamoComponent', () => {
     expect(component.paso).toBe(2);
   });
 
+  it('pregunta antes de salir con datos sin enviar y respeta la respuesta', () => {
+    abrir();
+    spyOn(TestBed.inject(AuthService), 'obtenerUsuarioActual').and.returnValue(USUARIO_CIUDADANO_PRUEBA);
+    expect(component.puedeSalir()).toBeTrue();
+
+    component.descripcion = 'Hay un bache enorme';
+    fixture.detectChanges();
+    const dialogo: HTMLDialogElement = fixture.nativeElement.querySelector('.dialogo-salida');
+    let respuesta: boolean | undefined;
+    (component.puedeSalir() as Observable<boolean>).subscribe(r => respuesta = r);
+    expect(dialogo.open).toBeTrue();
+    component.responderSalida(false);
+    expect(respuesta).toBeFalse();
+    expect(dialogo.open).toBeFalse();
+
+    (component.puedeSalir() as Observable<boolean>).subscribe(r => respuesta = r);
+    component.responderSalida(true);
+    expect(respuesta).toBeTrue();
+  });
+
+  it('vuelve a un paso anterior desde la revisión sin plantilla', () => {
+    abrir();
+    component.paso = 3;
+    expect(component.puedeIrAPaso(1)).toBeTrue();
+    component.irAPaso(1);
+    expect(component.paso).toBe(1);
+    component.irAPaso(3);
+    expect(component.paso).toBe(1);
+  });
+
   it('mantiene el formulario normal para un id desconocido', () => {
     abrir({ plantilla: 'no-existe' });
     expect(component.esPlantilla).toBeFalse();
@@ -154,7 +187,7 @@ describe('CrearReclamoComponent', () => {
       evidenciaNombre: 'foto.png'
     }));
     expect(component.enviado).toBeTrue();
-    tick(2000);
+    tick(component.msRedireccion);
     expect(router.navigate).toHaveBeenCalledWith([RUTAS.historial]);
   }));
 
@@ -236,7 +269,7 @@ describe('CrearReclamoComponent', () => {
     for (const plantilla of [false, true]) {
       it((tipo.startsWith('image/') ? 'lee evidencia ' : 'rechaza evidencia ') + tipo + ', plantilla=' + plantilla, async () => {
         abrir(plantilla ? { plantilla: 'microbasural' } : {});
-        if (!plantilla) component.paso = 2;
+        // Sin plantilla, la evidencia se adjunta en el paso 1 ("El qué")
         fixture.detectChanges();
         const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="file"]');
         const transferencia = new DataTransfer();
@@ -378,7 +411,7 @@ describe('CrearReclamoComponent', () => {
         direccion: '215 E 68th St', sectorZona: 'Manhattan',
         ubicacion: '215 E 68th St (Frente a la entrada del parque)'
       }));
-      tick(2000);
+      tick(component.msRedireccion);
       expect(router.navigate).toHaveBeenCalledWith([RUTAS.historial]);
     }));
   }
@@ -391,7 +424,14 @@ describe('CrearReclamoComponent', () => {
     tick();
     fixture.detectChanges();
     const siguiente: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
-    expect(siguiente.disabled).toBeTrue();
+    // "Siguiente" no se deshabilita: al presionarlo sin sector se queda en el paso 2
+    // y muestra el mensaje del campo que falta.
+    expect(siguiente.disabled).toBeFalse();
+    siguiente.click();
+    tick();
+    fixture.detectChanges();
+    expect(component.paso).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain('Elija el sector o zona.');
     component.continuar(true);
     expect(component.paso).toBe(2);
     const borough: HTMLSelectElement = fixture.nativeElement.querySelector('#sectorZona');
@@ -399,7 +439,6 @@ describe('CrearReclamoComponent', () => {
     borough.dispatchEvent(new Event('change'));
     tick();
     fixture.detectChanges();
-    expect(siguiente.disabled).toBeFalse();
     siguiente.click();
     expect(component.paso).toBe(3);
   }));
@@ -438,7 +477,7 @@ describe('CrearReclamoComponent', () => {
       const crear = spyOn(service, 'crearReclamo').and.callThrough();
       component.enviarReclamo();
       expect(crear).toHaveBeenCalledWith(jasmine.objectContaining({ direccion: '215 E 68th St, New York' }));
-      tick(2000);
+      tick(component.msRedireccion);
     }));
   }
 

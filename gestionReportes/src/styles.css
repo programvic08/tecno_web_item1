@@ -107,9 +107,11 @@ app-footer .footer-info p {
   }
 }
 
-/* Componente compartido: indicador de estado */
+/* Componente compartido: indicador de estado y prioridad */
+/* app-prioridad-badge usa exactamente el mismo formato que app-status-badge;
+   solo cambian los colores (de rojo = urgente a gris = baja). */
 
-app-status-badge .badge {
+:is(app-status-badge, app-prioridad-badge) .badge {
   display: inline-block;
   padding: 4px 8px;
   border-radius: var(--radius-sm);
@@ -134,6 +136,26 @@ app-status-badge .resuelto {
 }
 
 app-status-badge .cerrado {
+  background-color: #f3f4f6;
+  color: var(--estado-cerrado);
+}
+
+app-prioridad-badge .prioridad-urgente {
+  background-color: var(--error-bg);
+  color: var(--error-color);
+}
+
+app-prioridad-badge .prioridad-alta {
+  background-color: #ffedd5;
+  color: #9a3412;
+}
+
+app-prioridad-badge .prioridad-media {
+  background-color: #fef3c7;
+  color: var(--estado-en-proceso);
+}
+
+app-prioridad-badge .prioridad-baja {
   background-color: #f3f4f6;
   color: var(--estado-cerrado);
 }
@@ -268,10 +290,52 @@ app-bandeja-reclamos > :where(.container) .text-center {
   text-align: center;
 }
 
-app-bandeja-reclamos > :where(.container) .tabla-scroll {
-  max-height: clamp(16rem, calc(100dvh - 28rem), 36rem);
-  overscroll-behavior-y: contain;
-  scroll-padding-top: 3rem;
+/* La tabla ya no tiene altura maxima: crece con la pagina y muestra de a 10
+   reclamos, con la paginacion debajo. */
+app-bandeja-reclamos > :where(.container) .paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+app-bandeja-reclamos > :where(.container) .paginacion__resumen {
+  color: var(--text-gray);
+  font-size: 14px;
+}
+
+app-bandeja-reclamos > :where(.container) .paginacion__botones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+app-bandeja-reclamos > :where(.container) .paginacion__pagina {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary-blue);
+}
+
+app-bandeja-reclamos > :where(.container) .paginacion__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-height);
+  padding: 0 var(--btn-padding-x);
+  border: 1px solid var(--primary-blue);
+  border-radius: var(--btn-radius);
+  background: var(--card-bg);
+  color: var(--primary-blue);
+  font-size: var(--btn-font-size);
+  font-weight: var(--btn-font-weight);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+app-bandeja-reclamos > :where(.container) .paginacion__boton:hover:not(:disabled) {
+  background: var(--surface-info-light);
 }
 
 app-bandeja-reclamos > :where(.container) thead th {
@@ -309,6 +373,42 @@ app-bandeja-reclamos > :where(.container) .btn {
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;
+  cursor: pointer;
+}
+
+/* Reclamos cerrados: "Ver" con contorno, mas liviano que "Gestionar". */
+app-bandeja-reclamos > :where(.container) .btn--contorno {
+  background: var(--card-bg);
+  color: var(--primary-blue);
+}
+
+app-bandeja-reclamos > :where(.container) .btn--contorno:hover {
+  background: var(--surface-info-light);
+}
+
+/* Aviso del filtro que llega desde el resumen del inicio. */
+app-bandeja-reclamos > :where(.container) .filtro-atencion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding: 10px var(--field-padding-x);
+  border: 1px solid var(--surface-info);
+  border-radius: var(--radius-sm);
+  background: var(--surface-info-light);
+  color: var(--primary-blue);
+  font-size: 14px;
+}
+
+app-bandeja-reclamos > :where(.container) .filtro-atencion__quitar {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-blue);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
   cursor: pointer;
 }
 
@@ -671,6 +771,103 @@ app-crear-reclamo > :where(.reclamo-container) .btn-secundario:hover:not(:disabl
   background: #e3e8ec;
 }
 
+/* Indicador de pasos: los completados llevan un ✓ y se pueden presionar para volver. */
+/* El numero lo escribe la plantilla ("1. El qué"), por eso la lista no usa marcadores. */
+app-crear-reclamo > :where(.reclamo-container) ol.pasos {
+  list-style: none;
+}
+
+app-crear-reclamo > :where(.reclamo-container) li.completado {
+  border-color: var(--surface-info);
+  background: var(--surface-info-light);
+  color: var(--primary-blue);
+}
+
+app-crear-reclamo > :where(.reclamo-container) li.completado:has(.paso-boton) {
+  padding: 0;
+}
+
+app-crear-reclamo > :where(.reclamo-container) .paso-check {
+  margin-right: 6px;
+  color: var(--success-color);
+  font-weight: 700;
+}
+
+app-crear-reclamo > :where(.reclamo-container) .paso-boton {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+app-crear-reclamo > :where(.reclamo-container) .paso-boton:hover {
+  background: var(--surface-info);
+}
+
+/* "Editar" junto a cada titulo de la revision: vuelve al paso de esa seccion. */
+app-crear-reclamo > :where(.reclamo-container) :is(.review-column, .review-evidence) > h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+app-crear-reclamo > :where(.reclamo-container) .enlace-editar {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-blue);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+app-crear-reclamo > :where(.reclamo-container) .enlace-editar:hover {
+  color: var(--primary-blue);
+}
+
+/* Aviso al salir con datos sin enviar: mismo formato que los dialogos de Gestionar. */
+app-crear-reclamo > :where(.reclamo-container) .dialogo-salida {
+  width: min(480px, calc(100% - 32px));
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-top: 5px solid var(--nyc-red);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  color: var(--text-dark);
+}
+
+app-crear-reclamo > :where(.reclamo-container) .dialogo-salida::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+app-crear-reclamo > :where(.reclamo-container) .dialogo-salida h3 {
+  margin-bottom: 8px;
+  font-family: var(--font-heading);
+  color: var(--primary-blue);
+}
+
+app-crear-reclamo > :where(.reclamo-container) .dialogo-salida p {
+  color: var(--text-gray);
+  font-size: 14px;
+}
+
+app-crear-reclamo > :where(.reclamo-container) .dialogo-salida .acciones {
+  margin-top: 20px;
+}
+
 app-crear-reclamo > :where(.reclamo-container) .confirmacion {
   margin: 24px 0 0;
   padding: 16px;
@@ -678,6 +875,32 @@ app-crear-reclamo > :where(.reclamo-container) .confirmacion {
   border-radius: var(--radius-sm);
   background: var(--success-bg);
   color: var(--success-color);
+}
+
+app-crear-reclamo > :where(.reclamo-container) .confirmacion p + p {
+  margin-top: 6px;
+}
+
+/* El folio se destaca para que el ciudadano lo anote antes de la redireccion. */
+app-crear-reclamo > :where(.reclamo-container) .folio-creado {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary-blue);
+}
+
+app-crear-reclamo > :where(.reclamo-container) .confirmacion__redireccion {
+  font-size: 13px;
+  color: var(--text-gray);
+}
+
+/* Mensaje bajo cada campo obligatorio: aparece solo despues de tocarlo
+   (o al presionar "Siguiente" con el campo vacio). */
+app-crear-reclamo > :where(.reclamo-container) .error-campo {
+  display: block;
+  margin-top: 4px;
+  color: var(--error-color);
+  font-size: 13px;
 }
 
 @media (max-width: 480px) {
@@ -694,6 +917,19 @@ app-estado-reclamo > .estado-container {
   margin: 30px auto;
   padding: 0 16px;
   min-height: 70vh;
+}
+
+app-estado-reclamo > :where(.estado-container) .enlace-volver {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--primary-blue);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+app-estado-reclamo > :where(.estado-container) .enlace-volver:hover {
+  text-decoration: underline;
 }
 
 app-estado-reclamo > :where(.estado-container) .search-card {
@@ -723,14 +959,12 @@ app-estado-reclamo > :where(.estado-container) .search-box {
   max-width: 600px;
 }
 
-app-estado-reclamo > :where(.estado-container) .search-box input {
-  flex: 1;
-  min-width: 0;
-  height: var(--field-height);
-  padding: 0 var(--field-padding-x);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-size: var(--field-font-size);
+app-estado-reclamo > :where(.estado-container) .etiqueta-folio,
+app-modificar-reclamo > :where(.modificar-container) .etiqueta-folio {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 app-estado-reclamo > :where(.estado-container) .btn-search {
@@ -844,7 +1078,8 @@ app-estado-reclamo > :where(.estado-container) .timeline-item {
   opacity: 0.5;
 }
 
-app-estado-reclamo > :where(.estado-container) .timeline-item.completado {
+app-estado-reclamo > :where(.estado-container) .timeline-item.completado,
+app-estado-reclamo > :where(.estado-container) .timeline-item.actual {
   opacity: 1;
 }
 
@@ -902,6 +1137,11 @@ app-estado-reclamo > :where(.estado-container) .error-card {
 
   app-estado-reclamo > :where(.estado-container) .search-box {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  app-estado-reclamo > :where(.estado-container) app-folio-combobox {
+    flex: none;
   }
 
   app-estado-reclamo > :where(.estado-container) .details-grid {
@@ -989,28 +1229,85 @@ app-historial > :where(.page-layout) .sub-cat {
   color: var(--text-gray);
 }
 
+/* Botones del estado vacio ("Crear un reclamo", "Ver todos mis reclamos"). */
 app-historial > :where(.page-layout) .btn-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: var(--btn-height);
   padding: 0 var(--btn-padding-x);
-  background: var(--primary-blue);
-  color: var(--card-bg);
+  background: var(--card-bg);
+  color: var(--primary-blue);
   border: 1px solid var(--primary-blue);
   border-radius: var(--btn-radius);
   font-size: var(--btn-font-size);
   font-weight: var(--btn-font-weight);
   line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 }
 
 app-historial > :where(.page-layout) .btn-action:hover {
-  background: var(--primary-blue-hover);
+  background: var(--primary-blue);
+  color: var(--card-bg);
 }
 
-/* La columna de accion centra el boton, igual que en la bandeja. */
-app-historial > :where(.page-layout) tbody td:last-child {
+/* Filas seleccionables: toda la fila lleva al estado del reclamo. */
+app-historial > :where(.page-layout) .fila-reclamo {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+app-historial > :where(.page-layout) .fila-reclamo:hover,
+app-historial > :where(.page-layout) .fila-reclamo:focus-within {
+  background: var(--surface-info);
+}
+
+app-historial > :where(.page-layout) .enlace-folio {
+  color: var(--primary-blue);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+app-historial > :where(.page-layout) .fila-reclamo:hover .enlace-folio {
+  text-decoration: underline;
+}
+
+app-historial > :where(.page-layout) .celda-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+app-historial > :where(.page-layout) .fila-flecha {
+  color: var(--text-gray);
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+app-historial > :where(.page-layout) .fila-reclamo:hover .fila-flecha {
+  color: var(--primary-blue);
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-historial > :where(.page-layout) :is(.fila-reclamo, .fila-flecha) {
+    transition: none;
+  }
+}
+
+/* Las fechas DD-MM-AAAA no se parten en dos lineas. */
+app-historial > :where(.page-layout) .celda-fecha,
+app-bandeja-reclamos > :where(.container) .celda-fecha {
+  white-space: nowrap;
+}
+
+/* El estado vacio va centrado. */
+app-historial > :where(.page-layout) tbody td.tabla-vacia {
   text-align: center;
 }
 
@@ -1348,12 +1645,110 @@ app-login > :where(.contenedor-login) .btn-user {
   font-size: 0.8125rem;
 }
 
+/* Registro: icono cuadrado, titulo del design system y tarjeta blanca con
+   sombra suave. Los campos van en una grilla de dos columnas
+   (.grilla-registro); el error general y el boton ocupan el ancho completo. */
+app-registro > .contenedor-login {
+  max-width: 600px;
+}
+
+app-registro > :where(.contenedor-login) .titulo-login {
+  margin-bottom: 28px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+app-registro > :where(.contenedor-login) .icono-registro {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 8px;
+  background: var(--primary-blue);
+  color: var(--card-bg);
+}
+
+app-registro > :where(.contenedor-login) .icono-registro svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Mismo titulo que el login: tipografia de titulos del design system. */
+app-registro > :where(.contenedor-login) .titulo-login h1 {
+  margin-bottom: 8px;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+app-registro > :where(.contenedor-login) .titulo-login p {
+  font-size: 0.875rem;
+}
+
+app-registro > :where(.contenedor-login) .formulario-login {
+  padding: 28px 32px 32px;
+  border-color: transparent;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(15, 44, 75, 0.06);
+}
+
+app-registro > :where(.contenedor-login) .grilla-registro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  align-items: start;
+}
+
+app-registro > :where(.contenedor-login) .grilla-registro__completa {
+  grid-column: 1 / -1;
+}
+
+app-registro > :where(.contenedor-login) .form-elements {
+  margin-bottom: 14px;
+}
+
+app-registro > :where(.contenedor-login) .form-elements label {
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  color: var(--text-dark);
+}
+
+app-registro > :where(.contenedor-login) .form-elements input {
+  border-radius: 5px;
+  font-size: 0.875rem;
+}
+
+app-registro > :where(.contenedor-login) .btn-ingresar {
+  margin-top: 2px;
+  border-radius: 5px;
+}
+
+app-registro > :where(.contenedor-login) .login-footer {
+  margin-top: 22px;
+  font-size: 0.8125rem;
+}
+
+app-registro > :where(.contenedor-login) .login-footer a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+app-registro > :where(.contenedor-login) .login-footer a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 480px) {
 
   app-login > :where(.contenedor-login) .formulario-login,
   app-registro > :where(.contenedor-login) .formulario-login,
   app-recuperar-contrasena > :where(.contenedor-login) .formulario-login {
     padding: 16px;
+  }
+
+  app-registro > :where(.contenedor-login) .grilla-registro {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1416,7 +1811,7 @@ app-modificar-reclamo > :where(.modificar-container) .search-box {
   margin-top: 12px;
 }
 
-app-modificar-reclamo > :where(.modificar-container) .search-box input,
+app-modificar-reclamo > :where(.modificar-container) .search-box > input,
 app-modificar-reclamo > :where(.modificar-container) .campo input,
 app-modificar-reclamo > :where(.modificar-container) .campo select,
 app-modificar-reclamo > :where(.modificar-container) .campo textarea {
@@ -1437,7 +1832,7 @@ app-modificar-reclamo > :where(.modificar-container) .campo textarea {
 }
 
 /* El buscador comparte altura con su boton (mismo patron que estado-reclamo). */
-app-modificar-reclamo > :where(.modificar-container) .search-box input {
+app-modificar-reclamo > :where(.modificar-container) .search-box > input {
   flex: 1;
   min-width: 0;
   height: var(--field-height);
@@ -1502,6 +1897,34 @@ app-modificar-reclamo > :where(.modificar-container) .info-readonly {
   padding: 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
+}
+
+/* Sin evidencia: el recuadro solo ocupa lo que mide su texto. */
+app-modificar-reclamo > :where(.modificar-container) .info-readonly--vacia {
+  align-self: start;
+}
+
+/* Seccion de moderacion: separada de las acciones del caso. */
+app-modificar-reclamo > :where(.modificar-container) .seccion-moderacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 28px;
+  padding: 16px;
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius-sm);
+  background: var(--error-bg);
+}
+
+app-modificar-reclamo > :where(.modificar-container) .seccion-moderacion > div {
+  flex: 1 1 22rem;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .seccion-moderacion h4 {
+  margin-bottom: 4px;
+  color: var(--error-color);
 }
 
 app-modificar-reclamo > :where(.modificar-container) .info-readonly p {
@@ -1648,7 +2071,8 @@ app-modificar-reclamo > :where(.modificar-container) .bitacora {
   border-radius: var(--radius-sm);
 }
 
-app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion) {
+/* Todos los dialogos llevan la regla roja superior de 5px, como los titulos. */
+app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion, .modal-resolucion) {
   width: min(640px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   margin: auto;
@@ -1656,19 +2080,21 @@ app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .m
   background: var(--card-bg);
   color: var(--text-dark);
   border: 1px solid var(--border-color);
+  border-top: 5px solid var(--nyc-red);
   border-radius: var(--radius-sm);
   overflow-wrap: anywhere;
 }
 
-app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion)::backdrop {
+app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion, .modal-resolucion)::backdrop {
   background: rgb(0 0 0 / 50%);
 }
 
-app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion) .sub-text {
+app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion, .modal-resolucion) .sub-text {
   margin-bottom: 12px;
 }
 
-app-modificar-reclamo > :where(.modificar-container) .modal-moderacion .campo + .campo {
+app-modificar-reclamo > :where(.modificar-container) :is(.modal-moderacion, .modal-resolucion) .campo + .campo,
+app-modificar-reclamo > :where(.modificar-container) .modal-resolucion .campo + .error-card {
   margin-top: 12px;
 }
 
@@ -1713,6 +2139,11 @@ app-modificar-reclamo > :where(.modificar-container) .evidencia-nombre {
 
   app-modificar-reclamo > :where(.modificar-container) .search-box {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  app-modificar-reclamo > :where(.modificar-container) app-folio-combobox {
+    flex: none;
   }
 
   app-modificar-reclamo > :where(.modificar-container) .form-grid {
@@ -1725,19 +2156,30 @@ app-modificar-reclamo > :where(.modificar-container) .evidencia-nombre {
 }
 
 /* Pagina: perfil */
+/* Titulo de pagina a la izquierda, tarjeta con filete rojo y sombra suave,
+   avatar azul marino y filas etiqueta / valor en dos columnas. */
 
 app-perfil > .perfil-container {
-  max-width: 700px;
-  margin: 30px auto;
+  width: 100%;
+  max-width: 820px;
+  margin: 40px auto 56px;
   padding: 0 16px;
+}
+
+app-perfil > :where(.perfil-container) .perfil-titulo {
+  margin-bottom: 28px;
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  color: var(--primary-blue);
 }
 
 app-perfil > :where(.perfil-container) .perfil-card {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-top: 5px solid var(--nyc-red);
-  border-radius: var(--radius-sm);
-  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(15, 44, 75, 0.06);
+  padding: 24px 20px 20px;
 }
 
 app-perfil > :where(.perfil-container) .perfil-card h2 {
@@ -1754,32 +2196,39 @@ app-perfil > :where(.perfil-container) .perfil-card > h2 {
 app-perfil > :where(.perfil-container) .perfil-header {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+app-perfil > :where(.perfil-container) .perfil-header h2 {
+  margin-bottom: 6px;
+  font-size: 1.5rem;
 }
 
 app-perfil > :where(.perfil-container) .avatar {
-  width: 56px;
-  height: 56px;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Mismo esquema que el avatar del navbar: celeste con iniciales azul marino. */
-  background: var(--focus-color);
-  color: var(--primary-blue);
-  font-size: 20px;
+  background: var(--primary-blue);
+  color: var(--card-bg);
+  font-size: 16px;
   font-weight: 700;
 }
 
 app-perfil > :where(.perfil-container) .rol-tag {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-item);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-info);
   color: var(--primary-blue);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 app-perfil > :where(.perfil-container) .datos {
@@ -1787,18 +2236,34 @@ app-perfil > :where(.perfil-container) .datos {
 }
 
 app-perfil > :where(.perfil-container) .dato {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 200px 1fr;
   gap: 4px 12px;
-  padding: 12px 0;
+  align-items: center;
+  padding: 16px 0;
   border-bottom: 1px solid var(--border-color);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 app-perfil > :where(.perfil-container) .dato dt {
-  width: 160px;
-  font-weight: 600;
+  font-size: 14px;
   color: var(--text-gray);
+}
+
+app-perfil > :where(.perfil-container) .dato dd {
+  font-weight: 600;
+  color: var(--text-dark);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  app-perfil > :where(.perfil-container) .perfil-titulo {
+    font-size: 1.75rem;
+  }
+
+  app-perfil > :where(.perfil-container) .dato {
+    grid-template-columns: 1fr;
+  }
 }
 
 app-perfil > :where(.perfil-container) .campo {
@@ -1850,10 +2315,10 @@ app-perfil > :where(.perfil-container) .btn-cancelar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--btn-height);
-  padding: 0 var(--btn-padding-x);
+  min-height: 46px;
+  padding: 0 22px;
   border-radius: var(--btn-radius);
-  font-size: var(--btn-font-size);
+  font-size: 15px;
   font-weight: var(--btn-font-weight);
   line-height: 1.2;
   cursor: pointer;
@@ -1902,12 +2367,15 @@ app-perfil > :where(.perfil-container) .alerta-exito {
   }
 }
 
+/* Botones dentro de la tarjeta de filtros: ocupan una fila completa de la
+   grilla y quedan alineados a la derecha (primero Limpiar, luego Filtrar). */
 app-reporte-reclamos > :where(.container) .acciones-filtros {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 16px;
-  margin: 16px 0 20px;
+  gap: 12px;
 }
 
 app-reporte-reclamos > :where(.container) .btn-filtrar {
@@ -1931,6 +2399,16 @@ app-reporte-reclamos > :where(.container) .btn-filtrar {
 app-reporte-reclamos > :where(.container) .btn-filtrar:hover:not(:disabled) {
   background: var(--primary-blue-hover);
   border-color: var(--primary-blue-hover);
+}
+
+app-reporte-reclamos > :where(.container) .btn-filtrar--contorno {
+  background: var(--card-bg);
+  color: var(--primary-blue);
+}
+
+app-reporte-reclamos > :where(.container) .btn-filtrar--contorno:hover:not(:disabled) {
+  background: var(--surface-info-light);
+  border-color: var(--primary-blue);
 }
 
 /* Grafico del reporte: misma tarjeta que el resto del sitio y mismo ancho que
@@ -1993,33 +2471,82 @@ app-reporte-reclamos > :where(.container) .cargando p {
   text-align: center;
 }
 
+/* Encabezado del grafico: titulo a la izquierda y selectores a la derecha. */
+app-reporte-reclamos > :where(.container) .grafico-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+app-reporte-reclamos > :where(.container) .grafico-encabezado h2 {
+  margin: 0;
+}
+
 app-reporte-reclamos > :where(.container) .controles-graficos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  flex: 0 1 30rem;
-  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
-app-reporte-reclamos > :where(.container) .selector-graficos label {
-  color: var(--primary-blue);
+app-reporte-reclamos > :where(.container) .selector-graficos {
+  min-width: 11rem;
 }
 
-app-reporte-reclamos > :where(.container) .metricas-resumen {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
+app-reporte-reclamos > :where(.container) .selector-graficos label {
+  margin-bottom: 4px;
+  color: var(--text-gray);
+  font-size: 13px;
+}
+
+app-reporte-reclamos > :where(.container) .grafico-vacio {
+  color: var(--text-gray);
+}
+
+/* Indicadores del reporte: fila propia de tarjetas iguales, mismo estilo que los
+   resumenes del inicio (filete superior azul). */
+app-reporte-reclamos > :where(.container) .indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+app-reporte-reclamos > :where(.container) .indicador {
+  padding: 12px 16px;
   border: 1px solid var(--border-color);
+  border-top: 3px solid var(--accent-blue);
   border-radius: var(--radius-sm);
   background: var(--card-bg);
-  margin-bottom: 24px;
+  text-align: center;
 }
 
-app-reporte-reclamos > :where(.container) .metricas-resumen p + p {
-  margin-top: 8px;
+@media (max-width: 760px) {
+  app-reporte-reclamos > :where(.container) .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+app-reporte-reclamos > :where(.container) .indicador dt {
+  color: var(--text-gray);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+app-reporte-reclamos > :where(.container) .indicador dd {
+  margin-top: 2px;
+  color: var(--primary-blue);
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+app-reporte-reclamos > :where(.container) :is(.indicador__unidad, .indicador__sin-datos) {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 app-reporte-reclamos > :where(.container) h4 {
@@ -2033,7 +2560,12 @@ app-reporte-reclamos > :where(.container) h4 {
 
 app-historial > :where(.page-layout) .tabla-vacia {
   text-align: center;
-  padding: 20px;
+  padding: 24px 20px;
+}
+
+app-historial > :where(.page-layout) .tabla-vacia p {
+  margin-bottom: 12px;
+  color: var(--text-gray);
 }
 
 /* Pagina: gestion-agentes */
@@ -2211,6 +2743,13 @@ app-gestion-agentes > :where(.page-layout) .agentes-table th {
   color: var(--card-bg);
 }
 
+/* Cantidad de reclamos abiertos del agente */
+app-gestion-agentes > :where(.page-layout) .agentes-table .celda-carga {
+  color: var(--primary-blue);
+  font-weight: 700;
+  text-align: center;
+}
+
 app-gestion-agentes > :where(.page-layout) .agentes-table tbody tr:nth-child(even) {
   background: var(--surface-muted);
 }
@@ -2268,6 +2807,7 @@ app-gestion-agentes > :where(.page-layout) .modal {
   width: min(100%, 440px);
   padding: 24px;
   background: var(--card-bg);
+  border-top: 5px solid var(--nyc-red);
   border-radius: var(--radius-sm);
   box-shadow: 0 12px 32px rgba(17, 47, 78, 0.3);
 }
@@ -2369,6 +2909,101 @@ app-adminhome .modulo .boton { margin-top: auto; }
 
 /* Pagina: userhome */
 app-userhome .intro { margin: 0 0 14px; color: var(--text-gray); font-size: 15px; }
+
+/* Inicio ciudadano: bloque "Mis reclamos" (cantidad por estado + ultimo reclamo).
+   Las tarjetas de estado tambien se usan en el resumen del inicio del personal.
+   Version compacta: una sola franja de tarjetas pequenas; todas son enlaces.
+   Va antes de "Reportes mas comunes", por eso su seccion termina con menos espacio. */
+:is(app-userhome, app-adminhome) .mis-reclamos { padding-bottom: 4px; }
+:is(app-userhome, app-adminhome) .mis-reclamos .titulo-seccion { margin-bottom: 14px; }
+app-userhome .mis-reclamos__grilla {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 10px;
+}
+:is(app-userhome, app-adminhome) .mis-reclamos__estados {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+}
+:is(app-userhome, app-adminhome) .mis-reclamos__estados li { display: flex; }
+:is(app-userhome, app-adminhome) :is(.resumen-estado, .ultimo-reclamo) {
+  flex: 1;
+  border-top: 3px solid var(--accent-blue);
+  color: var(--primary-blue);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+:is(app-userhome, app-adminhome) :is(.resumen-estado, .ultimo-reclamo):hover { background: var(--surface-info-light); }
+/* Numero y etiqueta centrados en la tarjeta (a lo ancho y a lo alto). */
+:is(app-userhome, app-adminhome) .resumen-estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  text-align: center;
+}
+:is(app-userhome, app-adminhome) .resumen-estado__numero,
+:is(app-userhome, app-adminhome) .resumen-estado__etiqueta {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* Cifras de igual ancho y altura: Georgia usa numeros de distinta altura (9, 4...). */
+:is(app-userhome, app-adminhome) .resumen-estado__numero { font-variant-numeric: lining-nums tabular-nums; }
+/* Color del numero y la etiqueta segun lo que cuentan (mismos colores que los
+   indicadores de estado y prioridad). */
+:is(app-userhome, app-adminhome) .resumen-estado--recibido { color: var(--estado-recibido); }
+:is(app-userhome, app-adminhome) .resumen-estado--en-proceso { color: var(--estado-en-proceso); }
+:is(app-userhome, app-adminhome) .resumen-estado--cerrado { color: var(--estado-cerrado); }
+:is(app-userhome, app-adminhome) .resumen-estado--urgente { color: var(--error-color); }
+:is(app-userhome, app-adminhome) .resumen-estado--sin-avance { color: #9a3412; }
+app-userhome .ultimo-reclamo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 14px;
+}
+app-userhome .ultimo-reclamo__titulo {
+  color: var(--text-gray);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+app-userhome .ultimo-reclamo__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+app-userhome .ultimo-reclamo__cabecera strong {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+}
+app-userhome .ultimo-reclamo__detalle { color: var(--text-dark); font-size: 13px; }
+app-userhome .mis-reclamos__vacio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+app-userhome .mis-reclamos__vacio p { color: var(--text-gray); }
+@media (max-width: 900px) {
+  app-userhome .mis-reclamos__grilla { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  :is(app-userhome, app-adminhome) .mis-reclamos__estados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(app-userhome, app-adminhome) :is(.resumen-estado, .ultimo-reclamo) { transition: none; }
+}
+/* En el inicio del personal el resumen va entre "¿Cómo hago para…?" y los modulos. */
+app-adminhome .mis-reclamos { padding-bottom: 0; }
 app-userhome .intro a { font-weight: 700; }
 app-userhome .intro b { color: var(--primary-blue); }
 
@@ -2407,8 +3042,10 @@ app-userhome .flecha {
 
 app-userhome .flecha:hover { background: var(--primary-blue); color: var(--card-bg); }
 /* La flecha queda sobre el margen interno de la carta, nunca sobre el texto. */
-app-userhome .flecha.prev { left: -18px; }
-app-userhome .flecha.next { right: -18px; }
+/* -16px: la flecha queda justo en el borde del contenedor (que tiene 16px de
+   padding) y no genera scroll horizontal en la pagina. */
+app-userhome .flecha.prev { left: -16px; }
+app-userhome .flecha.next { right: -16px; }
 
 /* Cartas con las mismas proporciones y pie alineado abajo */
 app-userhome .carta {
@@ -2486,7 +3123,8 @@ app-navbar .enlaces { display: flex; align-self: stretch; flex-wrap: wrap; gap: 
 app-navbar .enlaces a { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 16px 24px; border-bottom: 4px solid transparent; color: var(--card-bg); font-size: 20px; font-weight: 600; text-decoration: none; }
 app-navbar .enlaces a:hover { background: var(--primary-blue-hover); }
 app-navbar .enlaces a > span { font-size: 16px; }
-app-navbar .enlaces a.activo { border-bottom-color: var(--nyc-red); }
+/* Linea bajo el enlace activo del menu: azul de acento (el resto de los filetes sigue en rojo). */
+app-navbar .enlaces a.activo { border-bottom-color: var(--accent-blue); }
 app-navbar .icono-nav { width: 22px; height: 22px; flex-shrink: 0; }
 app-navbar .enlaces .pronto { color: #6e8ca6; padding: 16px 24px; cursor: not-allowed; }
 /* Con cinco apartados (el administrador suma "Agentes"), el navbar necesita
@@ -2524,7 +3162,7 @@ app-navbar .notificaciones-boton {
 }
 
 app-navbar .notificaciones-boton:hover { background: var(--primary-blue-hover); border-radius: 50%; }
-app-navbar .campana { display: block; line-height: 1; }
+app-navbar .campana { display: block; width: 22px; height: 22px; }
 app-navbar .contador {
   position: absolute;
   top: 0;
@@ -2610,6 +3248,12 @@ app-navbar .notificacion.no-leida { background: var(--surface-info-light); }
 app-navbar .notificacion span { font-size: 13px; }
 app-navbar .notificacion small { color: var(--text-gray); }
 app-navbar .sin-notificaciones { padding: 20px 16px; color: var(--text-gray); font-size: 13px; }
+
+/* En pantallas angostas el panel se alinea al borde derecho de la sesion para
+   no salirse de la pantalla por la izquierda. */
+@media (max-width: 700px) {
+  app-navbar .menu-notificaciones { right: 0; }
+}
 
 app-navbar .menu-usuario {
   position: absolute;
@@ -2825,13 +3469,15 @@ app-reportes-carousel .punto.activo { background: var(--focus-color); border-col
   app-reportes-carousel .caja h2 { font-size: 22px; }
 }
 
-/* Campos obligatorios compartidos: required define el indicador; Angular define la validez. */
+/* Campos obligatorios compartidos: required define el indicador; Angular define la validez.
+   El borde rojo aparece solo cuando el campo ya se toco (.ng-touched): un formulario
+   recien abierto no debe verse lleno de errores. */
 .obligatorio { color: var(--error-color); }
 .campo:has(> [required]) > label::after {
   content: " *";
   color: var(--error-color);
 }
-.campo > :is(input, select, textarea)[required].ng-invalid:not(:disabled) {
+.campo > :is(input, select, textarea)[required].ng-invalid.ng-touched:not(:disabled) {
   border-color: var(--error-color);
 }
 
@@ -2845,6 +3491,107 @@ app-crear-reclamo .evidencia-preview {
   margin-top: 8px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
+}
+
+/* En Gestionar, la etiqueta del folio se separa del texto de ayuda y el
+   buscador queda pegado a ella. */
+app-modificar-reclamo > :where(.modificar-container) .etiqueta-folio {
+  margin-top: 16px;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .etiqueta-folio + .search-box {
+  margin-top: 0;
+}
+
+/* Componente compartido: folio-combobox */
+/* Buscador de folio de Estado (ciudadano) y Gestionar (agente y admin): mismo aspecto
+   que el selector de agente de la bandeja. La lista la entrega cada pagina. */
+app-folio-combobox {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+app-folio-combobox .combo-folio {
+  position: relative;
+}
+
+app-folio-combobox .combo-folio__campo {
+  width: 100%;
+  height: var(--field-height);
+  padding: 0 calc(var(--field-padding-x) + 18px) 0 var(--field-padding-x);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  font-size: var(--field-font-size);
+}
+
+app-folio-combobox .combo-folio__campo[aria-expanded="true"] {
+  border-color: var(--accent-blue);
+}
+
+app-folio-combobox .combo-folio__flecha {
+  position: absolute;
+  top: 50%;
+  right: var(--field-padding-x);
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-gray);
+  border-bottom: 2px solid var(--text-gray);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+app-folio-combobox .combo-folio__lista {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 280px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  box-shadow: 0 6px 16px rgba(15, 44, 75, 0.18);
+}
+
+app-folio-combobox .combo-folio__opcion,
+app-folio-combobox .combo-folio__vacio {
+  padding: 9px var(--field-padding-x);
+  font-size: var(--field-font-size);
+}
+
+app-folio-combobox .combo-folio__opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+}
+
+app-folio-combobox .combo-folio__opcion--activa {
+  background: var(--surface-info-light);
+}
+
+app-folio-combobox .combo-folio__texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+app-folio-combobox .combo-folio__texto strong {
+  color: var(--primary-blue);
+}
+
+app-folio-combobox .combo-folio__texto small {
+  color: var(--text-gray);
+  font-size: 12px;
+}
+
+app-folio-combobox .combo-folio__vacio {
+  color: var(--text-gray);
 }
 
 /* Componente compartido: direccion-autocomplete */
@@ -2892,7 +3639,7 @@ app-direccion-autocomplete .sugerencias-lista li.activa {
   background: var(--surface-info-light);
 }
 
-app-direccion-autocomplete.ng-invalid .direccion-autocomplete input:not(:disabled) { border-color: var(--error-color); }
+app-direccion-autocomplete.ng-invalid.ng-touched .direccion-autocomplete input:not(:disabled) { border-color: var(--error-color); }
 
 /* Validacion compartida de fechas. */
 .error-fecha { display: block; color: var(--error-color); margin-top: 4px; }

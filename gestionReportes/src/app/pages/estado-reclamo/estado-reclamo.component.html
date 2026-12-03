@@ -1,16 +1,21 @@
 <main class="estado-container">
-  <div class="search-card">
-    <h2>Consulta de Estado de Reclamos</h2>
-    <p>Ingrese el número de Folio o ID de solicitud para consultar el estado en tiempo real:</p>
+  <a class="enlace-volver" [routerLink]="rutaHistorial">← Volver a mi historial</a>
 
+  <div class="search-card">
+    <h2>Consulta de estado de reclamos</h2>
+    <p>Elija uno de sus reclamos de la lista o escriba su número de folio.</p>
+
+    <label for="busqueda-folio" class="etiqueta-folio">Folio del reclamo</label>
     <div class="search-box">
-      <input 
-        type="text" 
-        [(ngModel)]="busquedaFolio" 
-        placeholder="Ej: REC-2026-001 ó 101" 
-        (keyup.enter)="buscarReclamo()"
-      />
-      <button type="button" class="btn-search" (click)="buscarReclamo()">Buscar Trámite</button>
+      <app-folio-combobox
+        inputId="busqueda-folio"
+        etiquetaLista="Mis reclamos"
+        textoSinReclamos="Aún no tiene reclamos registrados."
+        [reclamos]="misReclamos"
+        [(texto)]="busquedaFolio"
+        (elegido)="elegirFolio($event)"
+        (buscar)="buscarReclamo()"></app-folio-combobox>
+      <button type="button" class="btn-search" (click)="buscarReclamo()">Buscar trámite</button>
     </div>
   </div>
 
@@ -19,7 +24,7 @@
     <div class="result-header">
       <div>
         <h3>Folio: {{ reclamoEncontrado.folio }}</h3>
-        <span class="fecha-registro">Fecha de Registro: {{ reclamoEncontrado.fecha }}</span>
+        <span class="fecha-registro">Fecha de registro: {{ reclamoEncontrado.fecha | fechaCorta }}</span>
       </div>
       <app-status-badge [estado]="reclamoEncontrado.estado"></app-status-badge>
     </div>
@@ -34,17 +39,17 @@
         <p>{{ reclamoEncontrado.ubicacion }}</p>
       </div>
       <div class="detail-item">
-        <strong>Agente / Unidad Asignada:</strong>
+        <strong>Agente o unidad asignada:</strong>
         <p>{{ reclamoEncontrado.agenteAsignado }}</p>
       </div>
       <div class="detail-item">
         <strong>Prioridad:</strong>
-        <p>{{ reclamoEncontrado.prioridad }}</p>
+        <p><app-prioridad-badge [prioridad]="reclamoEncontrado.prioridad"></app-prioridad-badge></p>
       </div>
     </div>
 
     <div class="description-box">
-      <strong>Descripción del Problema:</strong>
+      <strong>Descripción del problema:</strong>
       <p>{{ reclamoEncontrado.descripcion }}</p>
     </div>
 
@@ -67,7 +72,7 @@
 
     <!-- Timeline / Línea de Tiempo -->
     <div class="timeline-section">
-      <h4>Avance del Trámite</h4>
+      <h4>Avance del trámite</h4>
       <div class="timeline">
         <div 
           *ngFor="let hito of timeline" 
@@ -77,7 +82,8 @@
         >
           <div class="timeline-icon">
             <span class="material-symbols-outlined" *ngIf="hito.completado">check_circle</span>
-            <span class="material-symbols-outlined" *ngIf="!hito.completado">radio_button_unchecked</span>
+            <span class="material-symbols-outlined" *ngIf="!hito.completado && hito.actual">radio_button_checked</span>
+            <span class="material-symbols-outlined" *ngIf="!hito.completado && !hito.actual">radio_button_unchecked</span>
           </div>
           <div class="timeline-content">
             <div class="timeline-header">

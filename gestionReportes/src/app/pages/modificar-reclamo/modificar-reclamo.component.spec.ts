@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { PrioridadBadgeComponent } from '../../shared/components/prioridad-badge/prioridad-badge.component';
+import { FechaCortaPipe } from '../../shared/pipes/fecha-corta.pipe';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
+import { FolioComboboxComponent } from '../../shared/components/folio-combobox/folio-combobox.component';
 import { Router } from '@angular/router';
 import { ReclamoService } from '../../core/services/reclamo.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -15,7 +18,7 @@ describe('ModificarReclamoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ModificarReclamoComponent, StatusBadgeComponent ],
+      declarations: [ ModificarReclamoComponent, StatusBadgeComponent, FolioComboboxComponent, FechaCortaPipe, PrioridadBadgeComponent ],
       imports: [ FormsModule, RouterTestingModule ]
     })
     .compileComponents();
@@ -70,6 +73,7 @@ describe('ModificarReclamoComponent', () => {
     expect(historial.open).toBeFalse();
     expect(component.nuevaObservacion).toBe('Borrador del siguiente avance');
 
+    component.resumenResolucion = 'Se retiró la basura';
     component.ejecutar('resolver');
     fixture.detectChanges();
     expect(html.querySelector('.datos-reclamo')?.textContent).toContain('Resultado del cierre');
@@ -77,7 +81,7 @@ describe('ModificarReclamoComponent', () => {
     expect(html.querySelector('form textarea')).toBeNull();
   });
 
-  it('abre moderación desde la fila de acciones y pide confirmación antes de eliminar', () => {
+  it('abre moderación desde su sección y pide confirmación antes de eliminar', () => {
     const service = TestBed.inject(ReclamoService);
     const eliminar = spyOn(service, 'denunciarYEliminar');
     component.busquedaFolio = 'REC-2026-002';
@@ -89,8 +93,10 @@ describe('ModificarReclamoComponent', () => {
     const acciones = html.querySelector('.acciones-reclamo')!;
     const moderacion = html.querySelector<HTMLDialogElement>('.modal-moderacion')!;
     expect(acciones.querySelector('a')?.textContent).toContain('Volver a Bandeja');
+    // El botón de moderación está en su propia sección, lejos de "Volver a Bandeja"
+    expect(acciones.textContent).not.toContain('Denunciar y eliminar');
     expect(moderacion.open).toBeFalse();
-    acciones.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!.click();
+    html.querySelector<HTMLButtonElement>('.seccion-moderacion button[aria-haspopup="dialog"]')!.click();
     expect(moderacion.open).toBeTrue();
     expect(moderacion.querySelector<HTMLButtonElement>('.btn-guardar')!.disabled).toBeTrue();
 
@@ -102,6 +108,34 @@ describe('ModificarReclamoComponent', () => {
     expect(eliminar).not.toHaveBeenCalled();
     expect(component.nuevaObservacion).toBe('Borrador');
     moderacion.close();
+  });
+
+  it('pide confirmación y un resumen antes de resolver', () => {
+    const service = TestBed.inject(ReclamoService);
+    service.asignarAgente('REC-2026-002', USUARIO_AGENTE_PRUEBA);
+    service.registrarAvance('REC-2026-002', 'Trabajo realizado');
+    const resolver = spyOn(service, 'resolverReclamo').and.callThrough();
+    component.busquedaFolio = 'REC-2026-002';
+    component.buscarReclamo();
+    fixture.detectChanges();
+
+    const html: HTMLElement = fixture.nativeElement;
+    const dialogo = html.querySelector<HTMLDialogElement>('.modal-resolucion')!;
+    const boton = [...html.querySelectorAll<HTMLButtonElement>('.acciones-reclamo button')]
+      .find(b => b.textContent?.includes('Resolver reclamo'))!;
+    boton.click();
+    fixture.detectChanges();
+    expect(dialogo.open).toBeTrue();
+    expect(resolver).not.toHaveBeenCalled();
+    const confirmar = [...dialogo.querySelectorAll<HTMLButtonElement>('button')]
+      .find(b => b.textContent?.includes('Sí, resolver'))!;
+    expect(confirmar.disabled).toBeTrue();
+
+    component.resumenResolucion = 'Se reparó la luminaria';
+    fixture.detectChanges();
+    confirmar.click();
+    expect(resolver).toHaveBeenCalledWith('REC-2026-002', 'Se reparó la luminaria');
+    expect(dialogo.open).toBeFalse();
   });
 
   for (const accion of ['resolver', 'rechazar'] as const) {
@@ -118,6 +152,7 @@ describe('ModificarReclamoComponent', () => {
         expect(navegar).not.toHaveBeenCalled();
       }
       component.nuevaObservacion = 'Fuera de competencia';
+      component.resumenResolucion = 'Trabajo terminado';
       component.ejecutar(accion);
       expect(component.actualizadoExito).toBeTrue();
       tick(1999);

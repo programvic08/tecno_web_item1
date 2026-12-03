@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, map } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
@@ -71,6 +71,13 @@ export class NavbarComponent {
 
   cerrarNotificaciones(): void {
     this.notificacionesAbiertas = false;
+  }
+
+  // Escape cierra el panel de notificaciones y el menú de usuario
+  @HostListener('document:keydown.escape')
+  cerrarMenusAbiertos(): void {
+    this.cerrarNotificaciones();
+    this.cerrarMenu();
   }
 
   marcarComoLeida(notificacion: Notificacion): void {

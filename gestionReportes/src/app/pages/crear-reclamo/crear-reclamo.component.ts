@@ -1,21 +1,25 @@
 ﻿import { errorFechaNoFutura, fechaActualLocal } from '../../shared/utils/fechas';
 import { SECTORES_NY } from '../../core/config/sectores-ny.config';
 import { DireccionSugerencia } from '../../core/services/geocoding.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
+import { NgForm } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReclamoService } from '../../core/services/reclamo.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CategoriaReclamo } from '../../models/reclamo.model';
 import { RUTAS } from '../../core/config/navegacion.config';
 import { obtenerPlantilla } from '../../core/config/plantillas-reclamo.config';
+import { ConCambiosSinGuardar } from '../../core/guards/cambios-sin-guardar.guard';
 
 @Component({
   selector: 'app-crear-reclamo',
   templateUrl: './crear-reclamo.component.html',
   styleUrls: ['./crear-reclamo.component.css']
 })
-export class CrearReclamoComponent implements OnInit {
+export class CrearReclamoComponent implements OnInit, ConCambiosSinGuardar {
   paso: number = 1;
+  readonly nombresPasos = ['El qué', 'Dónde', 'Revisión'];
   esPlantilla = false;
   categorias: CategoriaReclamo[] = [];
   subcategoriasDisponibles: string[] = [];
@@ -56,6 +60,16 @@ export class CrearReclamoComponent implements OnInit {
   private lectorEvidencia: FileReader | null = null;
 
   enviado: boolean = false;
+  // Folio del reclamo recién creado: se muestra en la confirmación antes de redirigir
+  folioCreado: string = '';
+  // Tiempo para leer (o copiar) el folio antes de ir al historial
+  readonly msRedireccion = 4000;
+
+  // Aviso al salir con datos sin enviar (ver CambiosSinGuardarGuard)
+  @ViewChild('dialogoSalida') dialogoSalida?: ElementRef<HTMLDialogElement>;
+  private respuestaSalida?: Subject<boolean>;
+  // Datos del formulario al abrir la pantalla (incluye lo que precarga una plantilla)
+  private datosIniciales = '';
 
   constructor(
     private reclamoService: ReclamoService,
@@ -69,6 +83,63 @@ export class CrearReclamoComponent implements OnInit {
     this.actualizarFechaMaxima();
     this.fechaHoraObservada = this.fechaMaxima;
     this.precargarDesdeEnlace();
+    this.datosIniciales = this.datosFormulario();
+  }
+
+  // ¿El ciudadano escribió o eligió algo que todavía no envió?
+  get tieneCambiosSinEnviar(): boolean {
+    return !this.enviado && this.datosFormulario() !== this.datosIniciales;
+  }
+
+  private datosFormulario(): string {
+    return JSON.stringify([
+      this.categoria, this.subcategoria, this.descripcion, this.esRecurrente,
+      this.direccion, this.sectorZona, this.ubicacionReferencia, this.evidenciaNombre
+    ]);
+  }
+
+  // Lo consulta el guard al navegar a otra pantalla dentro de la app
+  puedeSalir(): boolean | Observable<boolean> {
+    const dialogo = this.dialogoSalida?.nativeElement;
+    // Si cerró sesión desde el menú, la salida ya fue decidida: no se pregunta.
+    const conSesion = !!this.authService.obtenerUsuarioActual();
+    if (!this.tieneCambiosSinEnviar || !dialogo || !conSesion) return true;
+    this.respuestaSalida?.complete();
+    const respuesta = new Subject<boolean>();
+    this.respuestaSalida = respuesta;
+    dialogo.showModal();
+    return respuesta.asObservable();
+  }
+
+  // Botones del diálogo (cerrarlo con Escape cuenta como "Seguir editando")
+  responderSalida(salir: boolean): void {
+    const respuesta = this.respuestaSalida;
+    if (!respuesta) return;
+    this.respuestaSalida = undefined;
+    const dialogo = this.dialogoSalida?.nativeElement;
+    if (dialogo?.open) dialogo.close();
+    respuesta.next(salir);
+    respuesta.complete();
+  }
+
+  // Al recargar o cerrar la pestaña el navegador muestra su propio aviso
+  @HostListener('window:beforeunload', ['$event'])
+  avisarAntesDeCerrar(evento: BeforeUnloadEvent): void {
+    if (this.tieneCambiosSinEnviar) {
+      evento.preventDefault();
+      evento.returnValue = '';
+    }
+  }
+
+  // Desde el indicador de pasos o el botón "Editar" de la revisión se vuelve a un paso anterior
+  puedeIrAPaso(numero: number): boolean {
+    return !this.esPlantilla && !this.enviado && numero < this.paso;
+  }
+
+  irAPaso(numero: number): void {
+    if (this.puedeIrAPaso(numero)) {
+      this.paso = numero;
+    }
   }
 
   private actualizarFechaMaxima(): void {
@@ -153,7 +224,7 @@ export class CrearReclamoComponent implements OnInit {
     };
     lector.onerror = () => {
       if (this.lectorEvidencia !== lector) return;
-      this.errorArchivo = 'No se pudo leer el archivo. Intenta nuevamente.';
+      this.errorArchivo = 'No se pudo leer el archivo. Inténtelo nuevamente.';
       this.limpiarEvidencia();
       input.value = '';
     };
@@ -175,6 +246,16 @@ export class CrearReclamoComponent implements OnInit {
     this.evidenciaNombre = '';
     this.evidenciaTipo = '';
     this.evidenciaDataUrl = '';
+  }
+
+  // "Siguiente" siempre se puede presionar: si falta algo, se marcan los campos
+  // para que aparezcan los bordes rojos y los mensajes de cada uno.
+  intentarContinuar(formulario: NgForm): void {
+    if (formulario.invalid) {
+      formulario.control.markAllAsTouched();
+      return;
+    }
+    this.continuar(true);
   }
 
   continuar(esValido: boolean): void {
@@ -210,11 +291,12 @@ export class CrearReclamoComponent implements OnInit {
       evidenciaTipo: this.evidenciaTipo,
       evidenciaDataUrl: this.evidenciaDataUrl,
       usuarioId: this.authService.obtenerUsuarioActual()?.id
-    }).subscribe(() => {
+    }).subscribe(reclamo => {
       this.enviado = true;
+      this.folioCreado = reclamo.folio;
       setTimeout(() => {
         this.router.navigate([RUTAS.historial]);
-      }, 2000);
+      }, this.msRedireccion);
     });
   }
 }

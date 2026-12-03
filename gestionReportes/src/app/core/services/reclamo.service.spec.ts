@@ -115,7 +115,7 @@ describe('ReclamoService', () => {
       expect(caso().estado).toBe(EstadoReclamo.EN_REVISION);
       expect(caso().bitacora?.length).toBe(2);
       expect(notificar).toHaveBeenCalledWith([USUARIO_AGENTE_PRUEBA.id], 'asignacion',
-        'Te asignaron un caso', jasmine.stringContaining(folio), caso());
+        'Se le asignó un caso', jasmine.stringContaining(folio), caso());
     });
     it('autoasignación registra bit?cora sin notificarse', () => {
       expect(service.asignarAgente(folio, USUARIO_ADMIN_PRUEBA)).toBeTrue();
@@ -128,11 +128,11 @@ describe('ReclamoService', () => {
       expect(service.registrarAvance(folio, '  ')).toBeFalse();
       expect(service.registrarAvance(folio, 'Inspección')).toBeTrue();
       expect(caso().estado).toBe(EstadoReclamo.EN_PROCESO);
-      expect(notificar).toHaveBeenCalledWith([1], 'bitacora', 'Tu reclamo se encuentra en proceso', jasmine.any(String), caso());
+      expect(notificar).toHaveBeenCalledWith([1], 'bitacora', 'Su reclamo se encuentra en proceso', jasmine.any(String), caso());
       expect(service.registrarAvance(folio, 'Reparación')).toBeTrue();
       expect(caso().estado).toBe(EstadoReclamo.EN_PROCESO);
       expect(caso().bitacora?.slice(-1)[0].autor).toBe(USUARIO_AGENTE_PRUEBA.nombre);
-      expect(notificar).toHaveBeenCalledWith([1], 'bitacora', 'Hay una nueva actualización en tu reclamo', jasmine.any(String), caso());
+      expect(notificar).toHaveBeenCalledWith([1], 'bitacora', 'Hay una nueva actualización en su reclamo', jasmine.any(String), caso());
     });
     it('rechazo exige revisi?n y motivo y cierra con resultado y notificaci?n', () => {
       expect(service.rechazarReclamo(folio, 'Motivo')).toBeFalse();
@@ -143,24 +143,25 @@ describe('ReclamoService', () => {
       expect(caso().resultadoCierre).toBe('Rechazado');
       expect(caso().fechaResolucion).toBeUndefined();
       expect(caso().bitacora?.slice(-2).map(e => e.estado)).toEqual([EstadoReclamo.RECHAZADO, EstadoReclamo.CERRADO]);
-      expect(notificar).toHaveBeenCalledWith([1], 'rechazo', 'Tu reclamo fue rechazado', jasmine.stringContaining('Fuera de competencia'), caso());
+      expect(notificar).toHaveBeenCalledWith([1], 'rechazo', 'Su reclamo fue rechazado', jasmine.stringContaining('Fuera de competencia'), caso());
       expect(service.rechazarReclamo(folio, 'Otra vez')).toBeFalse();
       expect(service.registrarAvance(folio, 'Reabrir')).toBeFalse();
     });
     it('resolver exige proceso y notifica cierre resuelto', () => {
-      expect(service.resolverReclamo(folio)).toBeFalse();
+      expect(service.resolverReclamo(folio, 'Resumen')).toBeFalse();
       service.asignarAgente(folio, USUARIO_AGENTE_PRUEBA);
-      expect(service.resolverReclamo(folio)).toBeFalse();
+      expect(service.resolverReclamo(folio, 'Resumen')).toBeFalse();
       service.registrarAvance(folio, 'Trabajo');
       expect(service.actualizarReclamo(folio, { estado: EstadoReclamo.RECIBIDO } as unknown as ActualizarReclamoDto)).toBeFalse();
       expect(service.rechazarReclamo(folio, 'Motivo')).toBeFalse();
-      expect(service.resolverReclamo(folio)).toBeTrue();
+      expect(service.resolverReclamo(folio, '  ')).toBeFalse();
+      expect(service.resolverReclamo(folio, 'Se retiró la basura')).toBeTrue();
       expect(caso().fechaResolucion).toBe(new Date().toISOString().slice(0, 10));
       expect(caso().bitacora?.slice(-2).map(e => e.estado)).toEqual([EstadoReclamo.RESUELTO, EstadoReclamo.CERRADO]);
       expect(caso().resultadoCierre).toBe('Resuelto');
       expect(caso().estado).toBe(EstadoReclamo.CERRADO);
-      expect(notificar).toHaveBeenCalledWith([1], 'resolucion', 'Tu reclamo fue resuelto y cerrado', jasmine.any(String), caso());
-      expect(service.resolverReclamo(folio)).toBeFalse();
+      expect(notificar).toHaveBeenCalledWith([1], 'resolucion', 'Su reclamo fue resuelto y cerrado', jasmine.any(String), caso());
+      expect(service.resolverReclamo(folio, 'Resumen')).toBeFalse();
       expect(service.actualizarReclamo(folio, { estado: EstadoReclamo.EN_REVISION } as unknown as ActualizarReclamoDto)).toBeFalse();
       expect(service.asignarAgente(folio, USUARIO_ADMIN_PRUEBA)).toBeFalse();
     });
@@ -179,7 +180,7 @@ describe('ReclamoService', () => {
         usuarioActual.and.returnValue(usuario);
         expect(service.registrarAvance(folio, 'Intento')).toBeFalse();
         expect(service.rechazarReclamo(folio, 'Intento')).toBeFalse();
-        expect(service.resolverReclamo(folio)).toBeFalse();
+        expect(service.resolverReclamo(folio, 'Resumen')).toBeFalse();
       }
     });
   });
@@ -307,7 +308,7 @@ describe('ReclamoService', () => {
     it('al cerrar un reclamo se congela su prioridad', () => {
       service.asignarAgente('REC-2026-002', USUARIO_ADMIN_PRUEBA);
       service.registrarAvance('REC-2026-002', 'En camino');
-      expect(service.resolverReclamo('REC-2026-002')).toBeTrue();
+      expect(service.resolverReclamo('REC-2026-002', 'Luminaria reparada')).toBeTrue();
       const cerrado = buscar('REC-2026-002');
       expect(cerrado.estado).toBe(EstadoReclamo.CERRADO);
       expect(cerrado.puntaje).toBeDefined();

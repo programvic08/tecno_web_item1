@@ -7,6 +7,9 @@ export interface Usuario {
   rol: RolUsuario;
   telefono: string;
   direccion: string;
+  // IDNYC (documento de identidad, ver shared/utils/documentos.ts), solo dígitos.
+  // No se edita desde el perfil, igual que el correo.
+  idnyc?: string;
 }
 
 // DTO: solo los campos que el usuario puede modificar desde su perfil
@@ -29,6 +32,16 @@ export interface RegistroDto {
   nombre: string;
   email: string;
   password: string;
+}
+
+// DTO del alta de agentes (pantalla del administrador): además pide el IDNYC.
+export interface RegistroAgenteDto extends RegistroDto {
+  idnyc: string;
+}
+
+// DTO del registro público de ciudadanos: IDNYC y, opcionalmente, el teléfono.
+export interface RegistroCiudadanoDto extends RegistroAgenteDto {
+  telefono?: string;
 }
 
 // Cuenta creada desde el registro, tal como se guarda en localStorage
@@ -54,6 +67,8 @@ export interface AgenteRegistrado {
   email: string;
   password: string;
   activo: boolean;
+  // Opcional solo para agentes creados antes de que se pidiera el IDNYC
+  idnyc?: string;
 }
 
 // Fila de la pantalla de gestión de cuentas de agentes.

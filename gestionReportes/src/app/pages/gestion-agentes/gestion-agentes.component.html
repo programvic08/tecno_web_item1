@@ -4,7 +4,7 @@
     <div class="header-bar">
       <div>
         <h2>Cuentas de agentes</h2>
-        <p class="subtitulo">Crea cuentas de agente con una contraseña temporal y elimina las que ya no se utilizan.</p>
+        <p class="subtitulo">Cree cuentas de agente con una contraseña temporal y elimine las que ya no se utilizan.</p>
       </div>
       <button type="button" class="btn-nuevo" (click)="toggleFormulario()">
         {{ mostrarFormulario ? 'Cerrar formulario' : 'Nuevo agente' }}
@@ -41,6 +41,25 @@
         </div>
 
         <div class="campo">
+          <label for="idnycAgente">IDNYC</label>
+          <input
+            id="idnycAgente"
+            name="idnyc"
+            type="text"
+            [(ngModel)]="idnyc"
+            #idnycInput="ngModel"
+            placeholder="Ej: 123 456 789"
+            inputmode="numeric"
+            maxlength="11"
+            autocomplete="off"
+            required
+            [pattern]="patronIdnyc" />
+          <small class="error" *ngIf="(idnycInput.dirty || idnycInput.touched) && errorDelIdnyc">
+            {{ errorDelIdnyc }}
+          </small>
+        </div>
+
+        <div class="campo">
           <label for="emailAgente">Correo electrónico</label>
           <input
             id="emailAgente"
@@ -54,7 +73,7 @@
             email />
           <small class="error" *ngIf="emailInput.invalid && (emailInput.dirty || emailInput.touched)">
             <span *ngIf="emailInput.errors?.['required']">El correo es obligatorio.</span>
-            <span *ngIf="emailInput.errors?.['email']">Ingresa un correo válido.</span>
+            <span *ngIf="emailInput.errors?.['email']">Ingrese un correo válido.</span>
           </small>
         </div>
 
@@ -84,12 +103,12 @@
             type="password"
             [(ngModel)]="confirmarPassword"
             #confirmarInput="ngModel"
-            placeholder="Repite la contraseña temporal"
+            placeholder="Repita la contraseña temporal"
             autocomplete="new-password"
             required />
           <small class="error"
                  *ngIf="(confirmarInput.dirty || confirmarInput.touched) && (confirmarInput.invalid || !passwordsCoinciden)">
-            <span *ngIf="confirmarInput.errors?.['required']">Confirma la contraseña.</span>
+            <span *ngIf="confirmarInput.errors?.['required']">Confirme la contraseña.</span>
             <span *ngIf="!confirmarInput.errors?.['required'] && !passwordsCoinciden">Las contraseñas no coinciden.</span>
           </small>
         </div>
@@ -110,6 +129,7 @@
             <th>Nombre</th>
             <th>Correo</th>
             <th>Estado</th>
+            <th>Reclamos activos</th>
             <th>Acción</th>
           </tr>
         </thead>
@@ -117,7 +137,7 @@
           <tr *ngFor="let agente of agentes">
             <td>
               <strong>{{ agente.nombre }}</strong>
-              <small class="etiqueta" *ngIf="esUsuarioActual(agente)">Tu cuenta</small>
+              <small class="etiqueta" *ngIf="esUsuarioActual(agente)">Su cuenta</small>
               <small class="etiqueta" *ngIf="!esUsuarioActual(agente) && agente.esCuentaBase">Cuenta base</small>
             </td>
             <td>{{ agente.email }}</td>
@@ -126,6 +146,7 @@
                 {{ agente.activo ? 'Activo' : 'Inactivo' }}
               </span>
             </td>
+            <td class="celda-carga">{{ reclamosActivos(agente) }}</td>
             <td>
               <button *ngIf="puedeEliminar(agente)" type="button" class="btn-eliminar" (click)="pedirConfirmacion(agente)">
                 Eliminar
@@ -135,7 +156,7 @@
           </tr>
 
           <tr *ngIf="agentes.length === 0">
-            <td colspan="4" class="sin-datos">No hay cuentas de agentes registradas.</td>
+            <td colspan="5" class="sin-datos">No hay cuentas de agentes registradas.</td>
           </tr>
         </tbody>
       </table>
@@ -148,7 +169,12 @@
       <h3 id="titulo-eliminar">Eliminar cuenta</h3>
       <p>
         ¿Eliminar la cuenta de <strong>{{ agenteAEliminar.nombre }}</strong>?
-        Sus reclamos quedarán sin asignar y la persona no podrá volver a iniciar sesión.
+        <ng-container [ngSwitch]="reclamosActivos(agenteAEliminar)">
+          <ng-container *ngSwitchCase="0">No tiene reclamos activos.</ng-container>
+          <ng-container *ngSwitchCase="1">Su <strong>1 reclamo activo</strong> quedará sin asignar.</ng-container>
+          <ng-container *ngSwitchDefault>Sus <strong>{{ reclamosActivos(agenteAEliminar) }} reclamos activos</strong> quedarán sin asignar.</ng-container>
+        </ng-container>
+        La persona no podrá volver a iniciar sesión.
       </p>
       <div class="acciones">
         <button type="button" class="btn-secundario" (click)="cancelarEliminacion()">Cancelar</button>

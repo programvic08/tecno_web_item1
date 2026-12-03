@@ -5,9 +5,9 @@ export const DIAPOSITIVAS_HOME: DiapositivaHome[] = [
   {
     id: 'crear-reclamo',
     etiqueta: 'Atención ciudadana',
-    titulo: '¿Necesitas reportar un problema?',
+    titulo: '¿Necesita reportar un problema?',
     descripcion:
-      'Informa problemas relacionados con aseo, alumbrado, infraestructura urbana, ruidos u otras situaciones de tu sector.',
+      'Informe problemas relacionados con aseo, alumbrado, infraestructura urbana, ruidos u otras situaciones de su sector.',
     boton: 'Crear reclamo',
     ruta: RUTAS.crear,
     tema: 1
@@ -15,19 +15,19 @@ export const DIAPOSITIVAS_HOME: DiapositivaHome[] = [
   {
     id: 'consultar-estado',
     etiqueta: 'Seguimiento',
-    titulo: '¿Ya realizaste un reclamo?',
+    titulo: '¿Ya realizó un reclamo?',
     descripcion:
-      'Consulta el estado actual de tus solicitudes y revisa cómo avanza su gestión.',
+      'Consulte el estado actual de sus solicitudes y revise cómo avanza su gestión.',
     boton: 'Consultar estado',
     ruta: RUTAS.estado,
     tema: 2
   },
   {
     id: 'historial',
-    etiqueta: 'Tus solicitudes',
-    titulo: 'Revisa tus reclamos anteriores',
+    etiqueta: 'Sus solicitudes',
+    titulo: 'Revise sus reclamos anteriores',
     descripcion:
-      'Consulta el historial de reclamos que has registrado y accede a su información.',
+      'Consulte el historial de reclamos que ha registrado y acceda a su información.',
     boton: 'Ver historial',
     ruta: RUTAS.historial,
     tema: 3
@@ -35,9 +35,9 @@ export const DIAPOSITIVAS_HOME: DiapositivaHome[] = [
   {
     id: 'reportes-frecuentes',
     etiqueta: 'Guía de reclamos',
-    titulo: '¿Quieres conocer los tipos de reclamos?',
+    titulo: '¿Quiere conocer los tipos de reclamos?',
     descripcion:
-      'Consulta qué significa cada tipo de reclamo y qué información necesitas para reportarlo.',
+      'Consulte qué significa cada tipo de reclamo y qué información necesita para reportarlo.',
     boton: 'Conocer los reclamos',
     urlPdf: 'assets/docs/guia-tipos-reclamos.pdf',
     tema: 4

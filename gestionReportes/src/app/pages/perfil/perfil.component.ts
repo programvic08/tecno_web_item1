@@ -3,6 +3,7 @@ import { NgForm } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ActualizarPerfilDto, Usuario } from '../../models/usuario.model';
+import { formatearIdnyc } from '../../shared/utils/documentos';
 
 @Component({
   selector: 'app-perfil',
@@ -50,6 +51,11 @@ export class PerfilComponent {
 
     this.editando = false;
     this.guardadoExito = true;
+  }
+
+  // "123 456 789"; '' si la cuenta no tiene IDNYC
+  idnyc(usuario: Usuario): string {
+    return formatearIdnyc(usuario.idnyc);
   }
 
   obtenerIniciales(nombre: string): string {

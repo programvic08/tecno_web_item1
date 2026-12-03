@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { ReclamoService } from '../../core/services/reclamo.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -19,22 +19,32 @@ export class HistorialComponent implements OnInit, OnDestroy {
 
   // Todos los estados posibles (antes faltaban "En revisión" y "Rechazado")
   readonly estados: string[] = Object.values(EstadoReclamo);
+  readonly rutaCrear = RUTAS.crear;
+  readonly rutaEstado = RUTAS.estado;
 
   private destruir$ = new Subject<void>();
 
   constructor(
     private reclamoService: ReclamoService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    // Permite llegar con un filtro aplicado (ej: /historial?estado=En proceso desde el inicio)
+    const estadoInicial = this.route.snapshot.queryParamMap.get('estado') ?? '';
+    if (this.estados.includes(estadoInicial)) {
+      this.filtroEstado = estadoInicial;
+    }
+
     // Solo los reclamos del ciudadano con sesión activa
     const usuarioId = this.authService.obtenerUsuarioActual()?.id;
     this.reclamoService.obtenerReclamosDeUsuario(usuarioId)
       .pipe(takeUntil(this.destruir$))
       .subscribe(datos => {
-        this.reclamos = datos;
+        // Los más recientes primero
+        this.reclamos = [...datos].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
         this.aplicarFiltro();
       });
   }
@@ -58,6 +68,11 @@ export class HistorialComponent implements OnInit, OnDestroy {
         r => r.estado.toLowerCase() === this.filtroEstado.toLowerCase()
       );
     }
+  }
+
+  limpiarFiltro(): void {
+    this.filtroEstado = '';
+    this.aplicarFiltro();
   }
 
   // Redirige a la vista de estado con el folio

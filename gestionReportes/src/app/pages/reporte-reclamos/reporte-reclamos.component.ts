@@ -13,6 +13,7 @@ import { errorFechaNoFutura } from '../../shared/utils/fechas';
 import { ReclamoService } from '../../core/services/reclamo.service';
 import { ReporteEstadistico } from '../../models/reclamo.model';
 import { EstadoReclamo } from '../../models/reclamo.enums';
+import { esReclamoAbierto } from '../../shared/utils/prioridad';
 
 type TipoGraficoBarras = 'mes' | 'estado' | 'categoria';
 type OpcionGrafico = { tipo: 'linea' | TipoGraficoBarras; etiqueta: string };
@@ -91,6 +92,20 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
   readonly etiquetasTipo: Record<TipoVisual, string> = {
     line: 'Líneas', bar: 'Barras', pie: 'Circular'
   };
+
+  // Indicadores de la fila superior: se cuentan a partir del desglose por estado
+  get totalAbiertos(): number {
+    return this.reporte.reclamosPorEstado
+      .filter(item => esReclamoAbierto({ estado: item.estado as EstadoReclamo }))
+      .reduce((suma, item) => suma + item.cantidad, 0);
+  }
+
+  // En el desglose, "Cerrado" ya agrupa a los resueltos y rechazados (que además
+  // aparecen con su propio estado), por eso se usa solo esa fila para no contarlos dos veces.
+  get totalCerrados(): number {
+    return this.reporte.reclamosPorEstado
+      .find(item => item.estado === EstadoReclamo.CERRADO)?.cantidad ?? 0;
+  }
 
   get tiposDisponibles(): TipoVisual[] {
     const tipo = this.graficoSeleccionado.tipo;
@@ -201,7 +216,7 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
         this.filtroFechaHasta.slice(0, 4)
     ) {
       this.mensajeError =
-        'Selecciona fechas del mismo año para esta vista anual.';
+        'Seleccione fechas del mismo año para esta vista anual.';
       return;
     }
 
@@ -231,7 +246,7 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
           this.isLoading = false;
 
           this.mensajeError =
-            'No se pudo cargar el reporte. Intenta nuevamente.';
+            'No se pudo cargar el reporte. Inténtelo nuevamente.';
         }
       });
   }
@@ -336,6 +351,21 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
     return cantidades;
   }
 
+  // Meses que muestra el gráfico mensual: si hay filtro de fechas, solo los meses
+  // entre Desde y Hasta (ej: 19-11 a 03-12 -> Nov y Dic); si no, de enero a diciembre.
+  private datosMensuales(): { etiquetas: string[]; cantidades: (number | null)[] } {
+    const anio = this.anioGrafico;
+    const mesDe = (fecha: string) => Number(fecha.slice(5, 7)) - 1;
+    const desde = this.filtroFechaDesde && this.filtroFechaDesde.startsWith(anio)
+      ? mesDe(this.filtroFechaDesde) : 0;
+    const hasta = this.filtroFechaHasta && this.filtroFechaHasta.startsWith(anio)
+      ? mesDe(this.filtroFechaHasta) : 11;
+    return {
+      etiquetas: MESES.slice(desde, hasta + 1),
+      cantidades: this.obtenerCantidadesMensuales().slice(desde, hasta + 1)
+    };
+  }
+
   // ==========================================
   // 11. CREAR Y ACTUALIZAR GRÁFICO
   // ==========================================
@@ -346,10 +376,8 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const meses = MESES;
-
-    const cantidades =
-      this.obtenerCantidadesMensuales();
+    // Solo los meses dentro del rango Desde/Hasta (sin filtros, los 12 meses)
+    const { etiquetas: meses, cantidades } = this.datosMensuales();
 
     // Actualizar el gráfico existente.
     if (this.grafico) {
@@ -403,7 +431,10 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
               tension: 0,
 
               fill: false,
-              spanGaps: false
+              spanGaps: false,
+
+              // Los puntos en 0 se dibujan completos sobre el eje.
+              clip: false
             }
           ]
         },
@@ -461,6 +492,10 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
 
             x: {
 
+              // Deja medio espacio a cada lado: con pocos meses (por ejemplo
+              // Nov y Dic) los puntos no quedan pegados a los bordes.
+              offset: true,
+
               grid: {
                 display: false
               },
@@ -496,30 +531,15 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
 
             y: {
 
-              // Pequeño espacio bajo cero para
-              // que los puntos se vean completos.
-              min: -1,
-
-              // Máximo visible.
-              max: 60,
-
-              // Mostrar marcas cada 10 unidades.
-              afterBuildTicks: axis => {
-                axis.ticks = [
-                  -1, 0, 10, 20, 30, 40, 50, 60
-                ].map(value => ({ value }));
-              },
+              // El eje se ajusta a los datos (antes estaba fijo en 0-60 y con
+              // pocos reclamos la línea se veía plana). grace deja un poco de
+              // aire sobre el punto más alto.
+              beginAtZero: true,
+              min: 0,
+              grace: '10%',
 
               ticks: {
-                precision: 0,
-
-                callback: value => {
-                  const numero = Number(value);
-
-                  return numero >= 0
-                    ? String(numero)
-                    : '';
-                }
+                precision: 0
               },
 
               title: {
@@ -545,7 +565,7 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
   private datosBarras(tipo: TipoGraficoBarras) {
     switch (tipo) {
       case 'mes':
-        return { etiquetas: MESES, cantidades: this.obtenerCantidadesMensuales() };
+        return this.datosMensuales();
       case 'estado':
         return {
           etiquetas: this.reporte.reclamosPorEstado.map(item => item.estado),

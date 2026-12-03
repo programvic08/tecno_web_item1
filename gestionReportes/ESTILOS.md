@@ -40,9 +40,17 @@ Los `input[type="file"]` son la excepcion: quedan fuera de esa regla y usan altu
 
 ## Radios, mensajes y titulos
 
-- Todas las tarjetas (`.tarjeta`, `.carta`, `.tareas-card`, `.perfil-card`, `.grafico-reclamos`, `app-faq details`, menus) usan `--radius-sm` (4px), igual que botones y campos.
-- La regla roja superior de los titulos mide siempre 5px (`border-top: 5px solid var(--nyc-red)`), tanto en las paginas de contenido como en login, registro y recuperar contrasena.
+- Todas las tarjetas (`.tarjeta`, `.carta`, `.tareas-card`, `.grafico-reclamos`, `app-faq details`, menus) usan `--radius-sm` (4px), igual que botones y campos. Excepciones: la tarjeta del perfil (`.perfil-card`, 8px) y la del registro (`.formulario-login` en `app-registro`, 10px, sin borde y con sombra suave), que siguen el diseño de referencia de esas pantallas.
+- La regla roja superior de los titulos mide siempre 5px (`border-top: 5px solid var(--nyc-red)`), tanto en las paginas de contenido como en recuperar contrasena. Login y registro no la usan: llevan un icono cuadrado azul sobre el titulo. La unica excepcion es la linea bajo el enlace activo del navbar, que usa `--accent-blue`.
 - Los avisos usan las cajas compartidas `.mensaje-error` / `.mensaje-exito` (tokens `--error-*` y `--success-*`): fondo tenue, borde de 1px y radio `--radius-sm`. En modificar y perfil el aviso de exito se llama `.alerta-exito` y comparte los mismos tokens.
+
+## Indicadores de estado y prioridad
+
+`app-status-badge` (estado) y `app-prioridad-badge` (prioridad) comparten el mismo formato: radio `--radius-sm`, 12px y peso 600. La prioridad va de rojo (Urgente) a naranjo (Alta), amarillo (Media) y gris (Baja). Para mostrar una prioridad, usar `<app-prioridad-badge [prioridad]="...">` en vez de texto suelto.
+
+## Buscador de folio (combobox)
+
+`app-folio-combobox` es el buscador de folio de Estado (ciudadano) y de Gestionar avances (agente y administrador). Cada pagina le entrega la lista de reclamos que corresponde: el ciudadano ve los suyos, el agente solo los asignados y el administrador todos. Sus reglas estan en la seccion "Componente compartido: folio-combobox" de `styles.css` y usan el mismo aspecto que el selector de agente de la bandeja.
 
 ## Componentes nuevos del Home
 
