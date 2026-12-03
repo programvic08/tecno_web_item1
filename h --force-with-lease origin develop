@@ -1,0 +1,53 @@
+[33mcommit f8d2791aec7d9ff4eda89b950470f911b2406072[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdevelop[m[33m)[m
+Author: Maximiliano Burgos <maximiliano.burgos.penailillo@alumnos.uta.cl>
+Date:   Thu Dec 3 20:04:41 2026 -0300
+
+    feat: mejora la experiencia de usuario y agrega el registro con IDNYC
+    
+    Ciudadano
+    - Crear reclamo: pasos con marca de completado que permiten volver atrás y
+      aviso al salir con cambios sin guardar (CambiosSinGuardarGuard).
+    - Estado del reclamo: combobox para elegir uno de sus reclamos o escribir
+      el folio.
+    - Historial: toda la fila abre el reclamo y las fechas usan DD-MM-AAAA.
+    - Inicio: bloque "Mis reclamos" compacto; la tarjeta del último reclamo
+      abre su estado.
+    
+    Agente y administrador
+    - Bandeja: paginación de 10 en 10, filtros desde el resumen del inicio y
+      prioridad con el mismo estilo de insignia que el estado.
+    - "Modificar" pasa a llamarse "Gestionar": combobox de folio (el agente
+      solo ve sus reclamos asignados), resolución con resumen y sección de
+      moderación.
+    - Reportes: los filtros de fecha también ajustan el gráfico mensual.
+    - Inicio del personal: resumen de la bandeja con el color de cada estado;
+      se quita la sección "¿Cómo hago para…?".
+    - Gestión de agentes: el alta de agentes pide el IDNYC.
+    
+    Cuentas
+    - Registro en dos columnas: nombre completo, IDNYC, correo, teléfono
+      opcional, contraseña y su repetición.
+    - IDNYC de 9 dígitos (con o sin espacios), único por cuenta y validado en
+      el formulario y en AuthService. Las cuentas de prueba tienen IDNYC.
+    - El perfil muestra el IDNYC (no editable).
+    - Login y recuperar contraseña con textos en tono usted.
+    
+    Interfaz
+    - Navbar sin subtítulo, íconos distintos por sección y línea del enlace
+      activo en --accent-blue; Escape cierra los menús.
+    - Nuevos elementos compartidos: app-folio-combobox, app-prioridad-badge,
+      pipe fechaCorta y utilidades de seguimiento y documentos.
+    - Estilos centralizados en styles.css y reglas documentadas en ESTILOS.md.
+    
+    Correcciones
+    - Reportes: el total de cerrados ya no cuenta dos veces los resueltos y
+      rechazados.
+    - Crear reclamo: los números de los pasos ya no aparecen duplicados y la
+      fecha observada muestra un solo mensaje de error.
+    
+    Pruebas
+    - Specs actualizadas y nuevas para AuthService, ReclamoService, registro,
+      bandeja, gestionar, reportes, inicio, combobox, prioridad, fechas,
+      seguimiento e IDNYC.s
+    
+     with '#' will be ignored, and an empty message aborts the commit.
