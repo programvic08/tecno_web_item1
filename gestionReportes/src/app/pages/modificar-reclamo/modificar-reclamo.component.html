@@ -16,37 +16,36 @@
 
   <!-- Formularios de Modificación -->
   <div *ngIf="reclamo && !eliminadoExito" class="edit-card">
-    <div class="edit-header">
+    <div class="resumen-reclamo">
       <div>
-        <h3>Folio: {{ reclamo.folio }}</h3>
-        <span class="sub-text">Categoría: {{ reclamo.categoria }} — {{ reclamo.subcategoria }}</span>
-      </div>
-      <app-status-badge [estado]="reclamo.estado"></app-status-badge>
-    </div>
+        <div class="edit-header">
+          <div>
+            <h3>Folio: {{ reclamo.folio }}</h3>
+            <div class="categoria-reclamo"><strong>Categoría:</strong> {{ reclamo.categoria }} — {{ reclamo.subcategoria }}</div>
+          </div>
+          <app-status-badge [estado]="reclamo.estado"></app-status-badge>
+        </div>
 
-    <ul class="datos-reclamo sub-text" aria-label="Datos del reclamo">
-      <li>Ciudadano: {{ nombreCiudadano }}</li>
-      <li>Ubicación: {{ reclamo.ubicacion }}</li>
-      <li>Fecha de Ingreso: {{ reclamo.fecha }}</li>
-      <li *ngIf="reclamo.resultadoCierre">Resultado del cierre: {{ reclamo.resultadoCierre }}</li>
-    </ul>
-
-    <div class="info-readonly">
-      <section aria-labelledby="titulo-bitacora">
-        <h4 id="titulo-bitacora">Bitácora de avance</h4>
-        <ul *ngIf="reclamo.bitacora?.length; else sinAvances" class="bitacora" tabindex="0" aria-label="Historial de avances">
-          <li *ngFor="let entrada of reclamo.bitacora">
-            <div class="bitacora-meta">
-              <time [attr.datetime]="entrada.fecha">{{ entrada.fecha | date:'dd/MM/yyyy HH:mm' }}</time>
-              <span>{{ entrada.estado }}</span>
-            </div>
-            <strong>{{ entrada.autor }}</strong>
-            <p>{{ entrada.observacion }}</p>
+        <ul class="datos-reclamo" aria-label="Datos del reclamo">
+          <li class="ubicacion-reclamo"><strong>Ubicación: {{ reclamo.ubicacion }}</strong></li>
+          <li><strong>Sector/Zona:</strong> {{ reclamo.sectorZona || 'Sin indicar' }}</li>
+          <li><strong>Prioridad:</strong> {{ reclamo.prioridad }}</li>
+          <li><strong>Agente asignado:</strong> {{ agenteActual }}</li>
+          <li><strong>Ciudadano:</strong> {{ nombreCiudadano }}</li>
+          <li *ngIf="reclamo.fechaHoraObservada as fechaObservada">
+            <strong>Fecha y hora observada:</strong>
+            <time [attr.datetime]="fechaObservada">{{ fechaObservada | date:'dd/MM/yyyy HH:mm' }}</time>
           </li>
+          <li><strong>Fecha de ingreso:</strong> {{ reclamo.fecha }}</li>
+          <li *ngIf="reclamo.resultadoCierre"><strong>Resultado del cierre:</strong> {{ reclamo.resultadoCierre }}</li>
         </ul>
-        <ng-template #sinAvances><p>No hay avances registrados.</p></ng-template>
-      </section>
-      <section class="evidencia-agente" aria-labelledby="titulo-evidencia">
+        <section class="descripcion-reclamo" aria-labelledby="titulo-descripcion">
+          <h4 id="titulo-descripcion">Descripción del reclamo</h4>
+          <p>{{ reclamo.descripcion || 'Sin descripción' }}</p>
+        </section>
+      </div>
+
+      <section class="info-readonly" aria-labelledby="titulo-evidencia">
         <h4 id="titulo-evidencia">Evidencia adjunta</h4>
         <ng-container *ngIf="reclamo.evidenciaDataUrl; else sinEvidencia">
           <a class="evidencia-nombre" [href]="reclamo.evidenciaDataUrl" target="_blank" rel="noopener"
@@ -61,15 +60,19 @@
     <hr class="divider" />
 
     <p *ngIf="reclamo.estado === EstadoReclamo.RECIBIDO">Pendiente de asignación. Asigne un agente desde la bandeja para iniciar la gestión.</p>
-    <form *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION || reclamo.estado === EstadoReclamo.EN_PROCESO"
-          (ngSubmit)="ejecutar('avance')">
-      <div class="campo full-width">
+    <form (ngSubmit)="ejecutar('avance')">
+      <div *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION || reclamo.estado === EstadoReclamo.EN_PROCESO"
+           class="campo full-width">
         <label for="observacion">{{ reclamo.estado === EstadoReclamo.EN_REVISION ? 'Observación / Bitácora' : 'Nueva actualización' }}</label>
         <textarea id="observacion" name="observacion" rows="3" [(ngModel)]="nuevaObservacion"
                   placeholder="Describa el avance o motivo de rechazo"></textarea>
       </div>
       <div class="acciones">
-        <button type="submit" class="btn-guardar" [disabled]="!nuevaObservacion.trim()">
+        <button type="button" class="btn-cancelar" aria-haspopup="dialog" (click)="historial.showModal()">
+          Ver historial de bitácoras
+        </button>
+        <button *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION || reclamo.estado === EstadoReclamo.EN_PROCESO"
+                type="submit" class="btn-guardar" [disabled]="!nuevaObservacion.trim()">
           {{ reclamo.estado === EstadoReclamo.EN_REVISION ? 'Registrar avance' : 'Agregar avance' }}
         </button>
         <button *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION" type="button" class="btn-cancelar"
@@ -78,6 +81,24 @@
                 (click)="ejecutar('resolver')">Resolver reclamo</button>
       </div>
     </form>
+    <dialog #historial class="historial-bitacora" aria-labelledby="titulo-bitacora">
+      <h4 id="titulo-bitacora">Historial de bitácoras</h4>
+      <p class="sub-text">Folio: {{ reclamo.folio }}</p>
+      <ul *ngIf="reclamo.bitacora?.length; else sinAvances" class="bitacora" tabindex="0" aria-label="Historial de avances">
+        <li *ngFor="let entrada of reclamo.bitacora">
+          <div class="bitacora-meta">
+            <time [attr.datetime]="entrada.fecha">{{ entrada.fecha | date:'dd/MM/yyyy HH:mm' }}</time>
+            <span>{{ entrada.estado }}</span>
+          </div>
+          <strong>{{ entrada.autor }}</strong>
+          <p>{{ entrada.observacion }}</p>
+        </li>
+      </ul>
+      <ng-template #sinAvances><p>No hay avances registrados.</p></ng-template>
+      <div class="acciones">
+        <button type="button" class="btn-cancelar" autofocus (click)="historial.close()">Cerrar historial</button>
+      </div>
+    </dialog>
     <a class="btn-cancelar" [routerLink]="rutas.bandeja">Volver a Bandeja</a>
     <hr class="divider" />
     <section aria-labelledby="titulo-moderacion">

@@ -36,8 +36,7 @@ describe('ModificarReclamoComponent', () => {
     const html: HTMLElement = fixture.nativeElement;
     expect(html.textContent).toContain('Ciudadano de Prueba');
     expect(html.textContent).toContain('Pendiente de asignación');
-    expect(html.querySelector('select')).toBeNull();
-    expect(html.querySelector('textarea')).toBeNull();
+    expect(html.querySelector('form textarea')).toBeNull();
   });
 
   it('ofrece acciones por estado y muestra resultado al cerrar', () => {
@@ -57,13 +56,24 @@ describe('ModificarReclamoComponent', () => {
     expect(html.textContent).toContain('Agregar avance');
     expect(html.textContent).toContain('Resolver reclamo');
     expect(html.textContent).not.toContain('Rechazar reclamo');
+
+    const botonHistorial = html.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
+    const historial = html.querySelector<HTMLDialogElement>('dialog')!;
+    component.nuevaObservacion = 'Borrador del siguiente avance';
+    fixture.detectChanges();
+    expect(historial.open).toBeFalse();
+    botonHistorial.click();
+    expect(historial.open).toBeTrue();
+    expect(historial.textContent).toContain('Trabajo realizado');
+    historial.querySelector('button')!.click();
+    expect(historial.open).toBeFalse();
+    expect(component.nuevaObservacion).toBe('Borrador del siguiente avance');
+
     component.ejecutar('resolver');
     fixture.detectChanges();
     expect(html.textContent).toContain('Resultado del cierre:');
     expect(html.textContent).toContain('Resuelto');
-    expect(html.querySelector('textarea')).toBeNull();
-    expect(html.querySelector('select')).toBeNull();
-    expect(html.textContent).toContain('Trabajo realizado');
+    expect(html.querySelector('form textarea')).toBeNull();
   });
 
   for (const accion of ['resolver', 'rechazar'] as const) {

@@ -1326,22 +1326,44 @@ app-modificar-reclamo > :where(.modificar-container) .btn-guardar:hover {
   background: var(--primary-blue-hover);
 }
 
+app-modificar-reclamo > :where(.modificar-container) .resumen-reclamo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
 app-modificar-reclamo > :where(.modificar-container) .edit-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .edit-header h3 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  line-height: 1.25;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .categoria-reclamo,
+app-modificar-reclamo > :where(.modificar-container) .datos-reclamo,
+app-modificar-reclamo > :where(.modificar-container) .descripcion-reclamo {
+  color: var(--text-dark);
+  font-size: 1.0625rem;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .edit-header app-status-badge .badge {
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 app-modificar-reclamo > :where(.modificar-container) .info-readonly {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
   background: var(--bg-color);
   padding: 16px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  margin-bottom: 16px;
 }
 
 app-modificar-reclamo > :where(.modificar-container) .info-readonly p {
@@ -1415,20 +1437,63 @@ app-modificar-reclamo > :where(.modificar-container) .error-card {
 }
 
 app-modificar-reclamo > :where(.modificar-container) .datos-reclamo {
+  display: grid;
+  gap: 4px;
   list-style: none;
   padding: 0;
-  margin: -8px 0 16px;
+  margin: 0;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .ubicacion-reclamo {
+  color: var(--primary-blue);
+  font-size: 1.1875rem;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .descripcion-reclamo {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+app-modificar-reclamo > :where(.modificar-container) .descripcion-reclamo p {
+  margin-top: 4px;
+  line-height: 1.5;
+  white-space: pre-wrap;
 }
 
 app-modificar-reclamo > :where(.modificar-container) .bitacora {
   margin: 0;
   padding: 10px 12px 10px 28px;
-  max-height: clamp(180px, 31vh, 320px);
+  max-height: 55vh;
   overflow-y: auto;
   background: var(--card-bg);
   border-radius: var(--radius-sm);
+}
+
+app-modificar-reclamo > :where(.modificar-container) .historial-bitacora {
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 20px;
+  background: var(--card-bg);
+  color: var(--text-dark);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .historial-bitacora::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+app-modificar-reclamo > :where(.modificar-container) .historial-bitacora .sub-text {
+  margin-bottom: 12px;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .bitacora p {
+  white-space: pre-wrap;
 }
 
 app-modificar-reclamo > :where(.modificar-container) .bitacora li + li {
@@ -1447,11 +1512,6 @@ app-modificar-reclamo > :where(.modificar-container) .info-readonly h4 {
   font-size: 14px;
 }
 
-app-modificar-reclamo > :where(.modificar-container) .info-readonly section {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 app-modificar-reclamo > :where(.modificar-container) .evidencia-nombre {
   display: block;
   color: var(--primary-blue);
@@ -1460,7 +1520,7 @@ app-modificar-reclamo > :where(.modificar-container) .evidencia-nombre {
 }
 
 @media (max-width: 700px) {
-  app-modificar-reclamo > :where(.modificar-container) .info-readonly {
+  app-modificar-reclamo > :where(.modificar-container) .resumen-reclamo {
     grid-template-columns: minmax(0, 1fr);
   }
 
