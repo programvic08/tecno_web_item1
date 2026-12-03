@@ -1,4 +1,4 @@
-export type TipoNotificacion = 'bitacora' | 'asignacion' | 'nuevo-reclamo' | 'rechazo' | 'resolucion';
+export type TipoNotificacion = 'bitacora' | 'asignacion' | 'nuevo-reclamo' | 'rechazo' | 'resolucion' | 'eliminacion';
 
 export interface Notificacion {
   id: string;
