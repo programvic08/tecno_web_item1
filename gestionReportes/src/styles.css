@@ -2486,7 +2486,7 @@ app-navbar .enlaces { display: flex; align-self: stretch; flex-wrap: wrap; gap: 
 app-navbar .enlaces a { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 16px 24px; border-bottom: 4px solid transparent; color: var(--card-bg); font-size: 20px; font-weight: 600; text-decoration: none; }
 app-navbar .enlaces a:hover { background: var(--primary-blue-hover); }
 app-navbar .enlaces a > span { font-size: 16px; }
-app-navbar .enlaces a.activo { border-bottom-color: var(--nyc-red); }
+app-navbar .enlaces a.activo { border-bottom-color: var(--accent-blue); }
 app-navbar .icono-nav { width: 22px; height: 22px; flex-shrink: 0; }
 app-navbar .enlaces .pronto { color: #6e8ca6; padding: 16px 24px; cursor: not-allowed; }
 /* Con cinco apartados (el administrador suma "Agentes"), el navbar necesita
@@ -2898,3 +2898,13 @@ app-direccion-autocomplete.ng-invalid .direccion-autocomplete input:not(:disable
 .error-fecha { display: block; color: var(--error-color); margin-top: 4px; }
 .error-fecha[hidden] { display: none; }
 input[type="date"].ng-invalid, input[type="datetime-local"].ng-invalid { border-color: var(--error-color); }
+
+
+/* Registro: distribucion de dos columnas para nombre e IDNYC. */
+app-registro > .contenedor-login { max-width: 800px; }
+app-registro > .contenedor-login .titulo-login { margin-bottom: 24px; padding-top: 0; border-top: 0; }
+app-registro > .contenedor-login .icono-registro { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 9px; background: var(--primary-blue); color: var(--card-bg); }
+app-registro > .contenedor-login .icono-registro .material-symbols-outlined { font-size: 34px; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 40; }
+app-registro > .contenedor-login .registro-campos-iniciales { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+app-registro > .contenedor-login .ayuda-campo { display: block; margin-top: 5px; color: var(--text-gray); font-size: 12px; }
+@media (max-width: 600px) { app-registro > .contenedor-login .registro-campos-iniciales { grid-template-columns: 1fr; gap: 0; } }

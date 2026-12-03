@@ -12,6 +12,9 @@ import { AuthService, MOTIVO_CUENTA_CREADA } from '../../core/services/auth.serv
 export class RegistroComponent {
   readonly rutas = RUTAS;
   nombre: string = '';
+  idnyc: string = ''; // Campo visual; pendiente de integración con el backend.
+  apellido: string = '';
+  usuario: string = '';
   email: string = '';
   password: string = '';
   confirmarPassword: string = '';
@@ -27,7 +30,7 @@ export class RegistroComponent {
     return this.password === this.confirmarPassword;
   }
 
-  // Método ejecutado al presionar "Crear cuenta" en el formulario
+  // Método ejecutado al presionar "Registrarse" en el formulario
   onSubmit(formulario: NgForm): void {
     if (formulario.invalid || !this.passwordsCoinciden) {
       // Muestra los mensajes de error de todos los campos
@@ -46,7 +49,9 @@ export class RegistroComponent {
     // El Observable emite una sola vez y termina (o falla), así que no
     // queda ninguna suscripción abierta.
     this.authService.registrarCiudadano({
-      nombre: this.nombre,
+      // El servicio recibe un único "nombre": se unen nombre y apellido.
+      nombre: `${this.nombre.trim()} ${this.apellido.trim()}`,
+      // TODO: enviar `usuario: this.usuario` cuando AuthService y el backend lo acepten.
       email: this.email,
       password: this.password
     }).subscribe({

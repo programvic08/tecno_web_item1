@@ -1,0 +1,139 @@
+<!-- Cabecera: marca a la izquierda, acceso a la derecha. Ambos botones llevan al login. -->
+<header class="cabecera">
+  <div class="contenedor">
+    <div class="marca">
+      <span class="sello" aria-hidden="true">NY</span>
+      <div class="marca-texto">
+        <span class="marca-nombre">Municipalidad de New York</span>
+        <span class="marca-lema">Portal de reclamos ciudadanos</span>
+      </div>
+    </div>
+
+    <nav class="acceso" aria-label="Acceso al portal">
+      <a class="enlace-login" [routerLink]="rutas.login">Login</a>
+      <a class="boton-registro" [routerLink]="rutas.login">Sign Up</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Portada: qué es el portal y un ejemplo de cómo se ve el seguimiento de un reclamo -->
+<section class="hero" aria-labelledby="titulo-hero">
+  <div class="contenedor">
+    <div class="hero-caja">
+      <h1 id="titulo-hero">Reporta un problema de tu barrio y sigue cómo se resuelve</h1>
+      <p>
+        Este portal conecta a los vecinos de los cinco distritos de New York con los equipos
+        municipales que cuidan calles, parques, agua y vivienda. Registra tu reclamo, adjunta
+        evidencia y consulta su estado en cualquier momento.
+      </p>
+      <div class="hero-acciones">
+        <a class="boton" [routerLink]="rutas.login">Ingresar al portal</a>
+        <button type="button" class="boton boton--contorno" (click)="irA('como-funciona')">Ver cómo funciona</button>
+      </div>
+    </div>
+
+    <aside class="ejemplo" aria-labelledby="titulo-ejemplo">
+      <div class="ejemplo-cabecera">
+        <h2 id="titulo-ejemplo">Bache en la calzada</h2>
+        <span class="pildora pildora--proceso">En proceso</span>
+      </div>
+
+      <p class="ejemplo-dato"><strong>Categoría:</strong> Calles y tránsito</p>
+      <p class="ejemplo-dato"><strong>Distrito:</strong> Brooklyn</p>
+
+      <ol class="etapas">
+        <li class="etapa" *ngFor="let etapa of etapasEjemplo"
+            [ngClass]="'etapa--' + etapa.estado"
+            [attr.aria-current]="etapa.estado === 'actual' ? 'step' : null">
+          <span class="etapa-marca" aria-hidden="true"></span>
+          <div>
+            <strong>{{ etapa.titulo }}</strong>
+            <p>{{ etapa.detalle }}</p>
+          </div>
+        </li>
+      </ol>
+
+      <p class="ejemplo-nota">Ejemplo ilustrativo de cómo verás el avance de tus reclamos.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- A qué se dedica la Municipalidad -->
+<section class="seccion" id="servicios" aria-labelledby="titulo-servicios">
+  <div class="contenedor">
+    <h2 class="titulo-seccion" id="titulo-servicios">Qué hace la Municipalidad de New York</h2>
+    <p class="intro-seccion">
+      La ciudad se organiza en agencias, cada una responsable de un servicio. Estos son los frentes
+      que más influyen en la vida diaria de los vecinos.
+    </p>
+
+    <div class="grilla grilla--3">
+      <article class="tarjeta" *ngFor="let servicio of servicios">
+        <div class="tarjeta__cuerpo">
+          <span class="material-symbols-outlined icono" aria-hidden="true">{{ servicio.icono }}</span>
+          <h3>{{ servicio.titulo }}</h3>
+          <p>{{ servicio.descripcion }}</p>
+          <p class="agencia">{{ servicio.agencia }}</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Cómo se usa el portal -->
+<section class="seccion" id="como-funciona" aria-labelledby="titulo-como-funciona">
+  <div class="contenedor">
+    <h2 class="titulo-seccion" id="titulo-como-funciona">Cómo funciona el portal</h2>
+
+    <ol class="grilla grilla--4 pasos">
+      <li class="paso" *ngFor="let paso of pasos; let i = index">
+        <span class="paso-numero" aria-hidden="true">{{ i + 1 }}</span>
+        <h3>{{ paso.titulo }}</h3>
+        <p>{{ paso.descripcion }}</p>
+      </li>
+    </ol>
+
+    <div class="estados">
+      <p>Cada reclamo pasa por estos estados:</p>
+      <ul>
+        <li *ngFor="let estado of estados">
+          <span class="pildora" [ngClass]="'pildora--' + estado.clase">{{ estado.nombre }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Cobertura -->
+<section class="seccion" aria-labelledby="titulo-distritos">
+  <div class="contenedor">
+    <h2 class="titulo-seccion" id="titulo-distritos">Presente en los cinco distritos</h2>
+    <p class="intro-seccion">
+      New York reúne a más de 8 millones de vecinos. Registras tu reclamo con la dirección del
+      problema, sin importar en qué distrito estés.
+    </p>
+
+    <ul class="distritos">
+      <li *ngFor="let distrito of distritos">
+        <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+        {{ distrito }}
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Cierre -->
+<section class="seccion" aria-labelledby="titulo-cierre">
+  <div class="contenedor">
+    <div class="cierre">
+      <div>
+        <h2 id="titulo-cierre">¿Viste algo que debe arreglarse?</h2>
+        <p>Inicia sesión o crea tu cuenta y registra tu reclamo en pocos minutos.</p>
+      </div>
+      <div class="cierre-acciones">
+        <a class="boton boton--contorno" [routerLink]="rutas.login">Login</a>
+        <a class="boton" [routerLink]="rutas.login">Sign Up</a>
+      </div>
+    </div>
+  </div>
+</section>

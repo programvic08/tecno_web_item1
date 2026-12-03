@@ -1,21 +1,37 @@
 <div class="contenedor-login">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
   <div class="titulo-login">
+    <div class="icono-registro" aria-hidden="true"><span class="material-symbols-outlined">person_add</span></div>
     <h1>Crear cuenta</h1>
     <p>Regístrate como ciudadano para usar el sistema municipal</p>
   </div>
 
   <div class="formulario-login">
     <form #formRegistro="ngForm" (ngSubmit)="onSubmit(formRegistro)">
-      <div class="form-elements">
-        <label for="nombre">Nombre completo</label>
-        <input type="text" id="nombre" name="nombre" [(ngModel)]="nombre" #nombreInput="ngModel"
-               placeholder="Tu nombre y apellido" autocomplete="name" required minlength="3" maxlength="60"
-               pattern="\S.*">
-        <small class="error-campo" *ngIf="nombreInput.invalid && (nombreInput.dirty || nombreInput.touched)">
-          <span *ngIf="nombreInput.errors?.['required']">El nombre es obligatorio.</span>
-          <span *ngIf="nombreInput.errors?.['minlength']">Debe tener al menos 3 caracteres.</span>
-          <span *ngIf="nombreInput.errors?.['pattern']">El nombre no puede empezar con espacios.</span>
-        </small>
+      <div class="registro-campos-iniciales">
+        <div class="form-elements">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" [(ngModel)]="nombre" #nombreInput="ngModel"
+                 placeholder="Tu nombre y apellido" autocomplete="name" required minlength="3" maxlength="60"
+                 pattern="\S.*">
+          <small class="error-campo" *ngIf="nombreInput.invalid && (nombreInput.dirty || nombreInput.touched)">
+            <span *ngIf="nombreInput.errors?.['required']">El nombre es obligatorio.</span>
+            <span *ngIf="nombreInput.errors?.['minlength']">Debe tener al menos 3 caracteres.</span>
+            <span *ngIf="nombreInput.errors?.['pattern']">El nombre no puede empezar con espacios.</span>
+          </small>
+        </div>
+
+        <div class="form-elements">
+          <label for="idnyc">IDNYC</label>
+          <input type="text" id="idnyc" name="idnyc" [(ngModel)]="idnyc"  #idnycInput="ngModel"
+                 placeholder="Ingresa tu número de IDNYC" autocomplete="off"  maxlength="30" required minlength="8" pattern="^\S.*$">
+          <small class="ayuda-campo">Número de identificación municipal de NYC.</small>
+          <small class="error-campo" *ngIf="idnycInput.invalid && (idnycInput.dirty || idnycInput.touched)">
+            <span *ngIf="idnycInput.errors?.['required']">El IDNYC es obligatorio.</span>
+            <span *ngIf="idnycInput.errors?.['minlength']">Debe tener al menos 8 caracteres.</span>
+            <span *ngIf="idnycInput.errors?.['pattern']">El IDNYC no puede empezar con espacios.</span>
+          </small>
+        </div>
       </div>
 
       <div class="form-elements">
