@@ -15,7 +15,7 @@
   </div>
 
   <!-- Formularios de Modificación -->
-  <div *ngIf="reclamo" class="edit-card">
+  <div *ngIf="reclamo && !eliminadoExito" class="edit-card">
     <div class="edit-header">
       <div>
         <h3>Folio: {{ reclamo.folio }}</h3>
@@ -79,7 +79,34 @@
       </div>
     </form>
     <a class="btn-cancelar" [routerLink]="rutas.bandeja">Volver a Bandeja</a>
-
+    <hr class="divider" />
+    <section aria-labelledby="titulo-moderacion">
+      <h4 id="titulo-moderacion">Moderación</h4>
+      <p class="sub-text">Úselo si el reclamo contiene lenguaje grosero, desinformación o discurso de odio. El reclamo se elimina y se avisa al ciudadano.</p>
+      <div class="campo full-width">
+        <label for="motivo-denuncia">Motivo</label>
+        <select id="motivo-denuncia" [(ngModel)]="motivoDenuncia" [disabled]="confirmandoEliminacion">
+          <option value="" disabled>Seleccione un motivo</option>
+          <option *ngFor="let m of motivos" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+      <div class="campo full-width">
+        <label for="detalle-denuncia">Detalle (opcional)</label>
+        <textarea id="detalle-denuncia" rows="2" [(ngModel)]="detalleDenuncia" [disabled]="confirmandoEliminacion"></textarea>
+      </div>
+      <div class="acciones" *ngIf="!confirmandoEliminacion; else confirmacion">
+        <button type="button" class="btn-guardar" [disabled]="!motivoDenuncia" (click)="pedirConfirmacion()">Denunciar y eliminar</button>
+      </div>
+      <ng-template #confirmacion>
+        <div class="error-card" role="alert">
+          <p>¿Eliminar el reclamo {{ reclamo.folio }} por «{{ motivoDenuncia }}»? Se avisará a {{ nombreCiudadano }}.</p>
+          <div class="acciones">
+            <button type="button" class="btn-guardar" (click)="denunciarYEliminar()">Sí, eliminar</button>
+            <button type="button" class="btn-cancelar" (click)="cancelarEliminacion()">Cancelar</button>
+          </div>
+        </div>
+      </ng-template>
+    </section>
 
     <div *ngIf="sinPermiso" class="error-card" role="alert">
       No se pudo realizar la acción. Verifique los permisos, el estado y la observación.

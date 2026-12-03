@@ -12,7 +12,7 @@ import {
 } from '../../models/reclamo.model';
 
 import { ReporteComun } from '../../models/reporte-comun.model';
-import { EstadoReclamo, PrioridadReclamo, RolUsuario } from '../../models/reclamo.enums';
+import { EstadoReclamo, PrioridadReclamo, RolUsuario, MotivoDenuncia } from '../../models/reclamo.enums';
 import { SIN_ASIGNAR } from '../../models/reclamo.model';
 import { AgenteAsignable } from '../../models/usuario.model';
 import { AuthService } from './auth.service';
@@ -73,8 +73,11 @@ export class ReclamoService {
   private reclamosSubject = new BehaviorSubject<Reclamo[]>(this.aplicarPrioridad(this.reclamosMock, new Date()));
   // La prioridad se recalcula en cada suscripción y en cada cambio: el envejecimiento
   // depende de la fecha de hoy, así que no puede quedar guardada de forma fija.
-  public reclamos$: Observable<Reclamo[]> = defer(() =>
-    this.reclamosSubject.pipe(map(lista => this.aplicarPrioridad(lista, new Date())))
+    public reclamos$: Observable<Reclamo[]> = defer(() =>
+    this.reclamosSubject.pipe(
+      map(lista => lista.filter(r => !r.eliminado)),
+      map(lista => this.aplicarPrioridad(lista, new Date()))
+    )
   );
 
   constructor(
@@ -237,7 +240,8 @@ export class ReclamoService {
     if (!reclamo || reclamo.estado === EstadoReclamo.CERRADO) return false;
     const protegidos: (keyof Reclamo)[] = [
       'id', 'folio', 'usuarioId', 'estado', 'agenteId', 'agenteAsignado',
-      'bitacora', 'fechaResolucion', 'resultadoCierre', 'prioridad', 'puntaje'
+      'bitacora', 'fechaResolucion', 'resultadoCierre', 'prioridad', 'puntaje',
+      'eliminado', 'motivoEliminacion', 'detalleEliminacion', 'eliminadoPor', 'fechaEliminacion'
     ];
     if (protegidos.some(campo => Object.prototype.hasOwnProperty.call(cambios, campo))) return false;
     if (observacion !== undefined) return false;
@@ -328,6 +332,26 @@ export class ReclamoService {
     return this.cerrar(folio, 'Resuelto', 'El reclamo fue resuelto.');
   }
 
+  // Moderación: el reclamo se oculta (no se borra) y se avisa al ciudadano que lo creó.
+  // Mismos permisos que el resto: el administrador cualquiera, el agente solo los suyos.
+  denunciarYEliminar(folio: string, motivo: MotivoDenuncia, detalle?: string): boolean {
+    const reclamo = this.buscarGestionable(folio);
+    if (!reclamo || !Object.values(MotivoDenuncia).includes(motivo)) return false;
+    const actualizado: Reclamo = {
+      ...reclamo,
+      eliminado: true,
+      motivoEliminacion: motivo,
+      detalleEliminacion: detalle?.trim() || undefined,
+      eliminadoPor: this.authService.obtenerUsuarioActual()!.nombre,
+      fechaEliminacion: new Date().toISOString().slice(0, 10)
+    };
+    this.guardar(actualizado);
+    this.notificacionService.crear([reclamo.usuarioId ?? 0], 'eliminacion', 'Tu reclamo fue eliminado',
+      'Tu reclamo ' + folio + ' fue eliminado por el siguiente motivo: ' + motivo +
+      '. Te recordamos mantener una conducta respetuosa al usar el sistema.', actualizado);
+    return true;
+  }
+
   private cerrar(folio: string, resultado: 'Resuelto' | 'Rechazado', observacion: string): boolean {
     const reclamo = this.buscarGestionable(folio);
     const resuelto = resultado === 'Resuelto';
@@ -349,7 +373,7 @@ export class ReclamoService {
   }
 
   private buscarGestionable(folio: string): Reclamo | undefined {
-    const reclamo = this.reclamosSubject.value.find(r => r.folio === folio);
+    const reclamo = this.reclamosSubject.value.find(r => r.folio === folio && !r.eliminado);
     return reclamo && this.puedeGestionar(reclamo) ? reclamo : undefined;
   }
 
