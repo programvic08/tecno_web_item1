@@ -254,7 +254,7 @@ export class ReclamoService {
       const actorId = this.authService.obtenerUsuarioActual()?.id;
       this.notificacionService.crear(
         [reclamo.usuarioId ?? 0, reclamo.agenteId ?? 0].filter(id => id !== actorId),
-        'bitacora', 'Actualización de tu caso',
+        'bitacora', 'Actualización de su caso',
         'Se actualizó la prioridad del caso ' + folio + '.', actualizado
       );
     }
@@ -275,8 +275,8 @@ export class ReclamoService {
     };
     this.guardar(actualizado);
     if (disponible.id !== this.authService.obtenerUsuarioActual()?.id) {
-      this.notificacionService.crear([disponible.id], 'asignacion', 'Te asignaron un caso',
-        'El caso ' + folio + ' fue asignado a tu bandeja.', actualizado);
+      this.notificacionService.crear([disponible.id], 'asignacion', 'Se le asignó un caso',
+        'El caso ' + folio + ' fue asignado a su bandeja.', actualizado);
     }
     return true;
   }
@@ -318,7 +318,7 @@ export class ReclamoService {
     };
     this.guardar(actualizado);
     this.notificacionService.crear([reclamo.usuarioId ?? 0], 'bitacora',
-      primero ? 'Tu reclamo se encuentra en proceso' : 'Hay una nueva actualización en tu reclamo',
+      primero ? 'Su reclamo se encuentra en proceso' : 'Hay una nueva actualización en su reclamo',
       'Actualización del caso ' + folio + ': ' + texto, actualizado);
     return true;
   }
@@ -328,8 +328,11 @@ export class ReclamoService {
     return this.cerrar(folio, 'Rechazado', motivo.trim());
   }
 
-  resolverReclamo(folio: string): boolean {
-    return this.cerrar(folio, 'Resuelto', 'El reclamo fue resuelto.');
+  // El resumen de la solución es obligatorio: queda en la bitácora y el ciudadano lo ve
+  // en la línea de tiempo de su reclamo.
+  resolverReclamo(folio: string, resumen: string): boolean {
+    if (!resumen.trim()) return false;
+    return this.cerrar(folio, 'Resuelto', resumen.trim());
   }
 
   // Moderación: el reclamo se oculta (no se borra) y se avisa al ciudadano que lo creó.
@@ -346,9 +349,9 @@ export class ReclamoService {
       fechaEliminacion: new Date().toISOString().slice(0, 10)
     };
     this.guardar(actualizado);
-    this.notificacionService.crear([reclamo.usuarioId ?? 0], 'eliminacion', 'Tu reclamo fue eliminado',
-      'Tu reclamo ' + folio + ' fue eliminado por el siguiente motivo: ' + motivo +
-      '. Te recordamos mantener una conducta respetuosa al usar el sistema.', actualizado);
+    this.notificacionService.crear([reclamo.usuarioId ?? 0], 'eliminacion', 'Su reclamo fue eliminado',
+      'Su reclamo ' + folio + ' fue eliminado por el siguiente motivo: ' + motivo +
+      '. Le recordamos mantener una conducta respetuosa al usar el sistema.', actualizado);
     return true;
   }
 
@@ -367,7 +370,7 @@ export class ReclamoService {
     };
     this.guardar(actualizado);
     this.notificacionService.crear([reclamo.usuarioId ?? 0], resuelto ? 'resolucion' : 'rechazo',
-      resuelto ? 'Tu reclamo fue resuelto y cerrado' : 'Tu reclamo fue rechazado',
+      resuelto ? 'Su reclamo fue resuelto y cerrado' : 'Su reclamo fue rechazado',
       'Caso ' + folio + ': ' + observacion, actualizado);
     return true;
   }

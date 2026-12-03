@@ -1,0 +1,40 @@
+<div class="combo-folio">
+  <input
+    [id]="inputId"
+    type="text"
+    class="combo-folio__campo"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [attr.aria-controls]="idLista"
+    [attr.aria-expanded]="abierta"
+    [attr.aria-activedescendant]="abierta && opciones.length ? idOpcion(indiceActivo) : null"
+    [value]="texto"
+    [placeholder]="placeholder"
+    (focus)="abrir()"
+    (click)="abrir()"
+    (blur)="cerrar()"
+    (input)="escribir($event)"
+    (keydown)="teclear($event)"
+  />
+  <span class="combo-folio__flecha" aria-hidden="true"></span>
+
+  <ul *ngIf="abierta" [id]="idLista" class="combo-folio__lista" role="listbox"
+      [attr.aria-label]="etiquetaLista" (mousedown)="$event.preventDefault()">
+    <li *ngFor="let r of opciones; let i = index" role="option" class="combo-folio__opcion"
+        [id]="idOpcion(i)"
+        [class.combo-folio__opcion--activa]="i === indiceActivo"
+        [attr.aria-selected]="i === indiceActivo"
+        (mouseenter)="indiceActivo = i" (click)="elegir(r)">
+      <span class="combo-folio__texto">
+        <strong>{{ r.folio }}</strong>
+        <small>{{ r.categoria }} · {{ r.subcategoria }}</small>
+      </span>
+      <app-status-badge [estado]="r.estado"></app-status-badge>
+    </li>
+    <li *ngIf="opciones.length === 0" class="combo-folio__vacio" role="option"
+        aria-disabled="true" aria-selected="false">
+      {{ reclamos.length ? 'No hay reclamos que coincidan.' : textoSinReclamos }}
+    </li>
+  </ul>
+</div>

@@ -13,12 +13,12 @@
       <div class="detalle-grid">
         <p><strong>Categoría:</strong> {{ caso.categoria }}</p>
         <p><strong>Subcategoría:</strong> {{ caso.subcategoria }}</p>
-        <p><strong>Fecha de ingreso:</strong> {{ caso.fecha }}</p>
+        <p><strong>Fecha de ingreso:</strong> {{ caso.fecha | fechaCorta }}</p>
         <p><strong>Prioridad:</strong> {{ caso.prioridad }}</p>
         <p><strong>Agente asignado:</strong> {{ caso.agenteAsignado }}</p>
         <p><strong>Sector/Zona:</strong> {{ caso.sectorZona || 'Sin indicar' }}</p>
         <p><strong>Dirección:</strong> {{ caso.direccion }}</p>
-        <p><strong>Fecha observada:</strong> {{ caso.fechaHoraObservada || 'Sin indicar' }}</p>
+        <p><strong>Fecha observada:</strong> {{ (caso.fechaHoraObservada | fechaCorta:true) || 'Sin indicar' }}</p>
       </div>
       <div class="descripcion">
         <strong>Descripción:</strong>
@@ -45,7 +45,7 @@
       <h2>Bitácora de avances</h2>
       <ol *ngIf="caso.bitacora?.length; else sinBitacora" class="bitacora">
         <li *ngFor="let entrada of caso.bitacora">
-          <strong>{{ entrada.fecha }} · {{ entrada.estado }}</strong>
+          <strong>{{ entrada.fecha | fechaCorta:true }} · {{ entrada.estado }}</strong>
           <span>{{ entrada.autor }}</span>
           <p>{{ entrada.observacion }}</p>
         </li>
@@ -64,7 +64,7 @@
 
   <ng-template #resultadoVacio>
     <div *ngIf="buscado" class="error-card">
-      No se encontró el reclamo solicitado entre los casos visibles para tu rol.
+      No se encontró el reclamo solicitado entre los casos visibles para su rol.
     </div>
   </ng-template>
 </main>

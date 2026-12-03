@@ -1,2 +1,3 @@
 /* Estilos centralizados en src/styles.css. Consultar ESTILOS.md. */
-/* Esta pantalla reutiliza las clases del login (contenedor-login, form-elements, btn-ingresar...). */
+/* Esta pantalla reutiliza las clases del login (contenedor-login, form-elements, btn-ingresar...)
+   y suma .icono-registro y .grilla-registro (campos en dos columnas). */

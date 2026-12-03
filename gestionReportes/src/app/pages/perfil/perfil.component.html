@@ -1,5 +1,7 @@
 
 <main class="perfil-container">
+  <h1 class="perfil-titulo">Mi perfil</h1>
+
   <ng-container *ngIf="usuario$ | async as usuario">
 
     <!-- Vista de detalle -->
@@ -16,6 +18,10 @@
         <div class="dato">
           <dt>Correo electrónico</dt>
           <dd>{{ usuario.email }}</dd>
+        </div>
+        <div class="dato">
+          <dt>IDNYC</dt>
+          <dd>{{ idnyc(usuario) || 'Sin indicar' }}</dd>
         </div>
         <div class="dato">
           <dt>Teléfono</dt>
@@ -43,6 +49,11 @@
           <div class="campo">
             <label for="email">Correo electrónico</label>
             <input id="email" type="email" [value]="usuario.email" disabled />
+          </div>
+
+          <div class="campo" *ngIf="idnyc(usuario) as numeroIdnyc">
+            <label for="idnyc">IDNYC</label>
+            <input id="idnyc" type="text" [value]="numeroIdnyc" disabled />
           </div>
 
           <div class="campo">
@@ -75,7 +86,7 @@
               placeholder="Ej: +56912345678"
             />
             <small class="error" *ngIf="telefono.invalid && (telefono.dirty || telefono.touched)">
-              Ingresa un teléfono válido (8 a 12 dígitos, puede partir con +).
+              Ingrese un teléfono válido (8 a 12 dígitos, puede partir con +).
             </small>
           </div>
 

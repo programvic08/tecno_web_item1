@@ -6,6 +6,7 @@ import { RegistroComponent } from './pages/register/registro.component';
 import { UserhomeComponent } from './pages/userhome/userhome.component';
 import { AdminhomeComponent } from './pages/adminhome/adminhome.component';
 import { CrearReclamoComponent } from './pages/crear-reclamo/crear-reclamo.component';
+import { CambiosSinGuardarGuard } from './core/guards/cambios-sin-guardar.guard';
 import { HistorialComponent } from './pages/historial/historial.component';
 import { BandejaReclamosComponent } from './pages/bandeja-reclamos/bandeja-reclamos.component';
 import { ReporteReclamosComponent } from './pages/reporte-reclamos/reporte-reclamos.component';
@@ -34,7 +35,7 @@ const routes: Routes = [
     data: { rolesPermitidos: [RolUsuario.CIUDADANO] },
     children: [
       { path: RUTAS.inicioCiudadano.slice(1), component: UserhomeComponent },
-      { path: RUTAS.crear.slice(1), component: CrearReclamoComponent },
+      { path: RUTAS.crear.slice(1), component: CrearReclamoComponent, canDeactivate: [CambiosSinGuardarGuard] },
       { path: RUTAS.historial.slice(1), component: HistorialComponent },
       { path: RUTAS.estado.slice(1), component: EstadoReclamoComponent }
     ]

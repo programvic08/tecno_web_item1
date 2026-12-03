@@ -1,7 +1,7 @@
 
 <div class="container mt-4">
 
-  <h1>Reportes de Reclamos</h1>
+  <h1>Reportes de reclamos</h1>
   <p>Volumen y tiempos de resolución de atención ciudadana</p>
 
   <!-- ====================================== -->
@@ -60,35 +60,30 @@
       </select>
     </div>
 
-  </div>
+    <!-- Botones dentro de la misma tarjeta de filtros, alineados a la derecha -->
+    <div class="acciones-filtros">
+      <button
+        type="button"
+        class="btn-filtrar btn-filtrar--contorno"
+        [disabled]="isLoading"
+        (click)="limpiarFiltros()"
+      >
+        Limpiar filtros
+      </button>
 
-  <!-- ====================================== -->
-  <!-- BOTONES -->
-  <!-- ====================================== -->
-
-  <div class="acciones-filtros">
-
-    <button
-      type="button"
-      class="btn-filtrar"
-      [disabled]="
-        isLoading ||
-        !!fechaDesdeCtrl.invalid ||
-        !!fechaHastaCtrl.invalid
-      "
-      (click)="aplicarFiltros()"
-    >
-      Filtrar
-    </button>
-
-    <button
-      type="button"
-      class="btn-filtrar"
-      [disabled]="isLoading"
-      (click)="limpiarFiltros()"
-    >
-      Limpiar filtros
-    </button>
+      <button
+        type="button"
+        class="btn-filtrar"
+        [disabled]="
+          isLoading ||
+          !!fechaDesdeCtrl.invalid ||
+          !!fechaHastaCtrl.invalid
+        "
+        (click)="aplicarFiltros()"
+      >
+        Filtrar
+      </button>
+    </div>
 
   </div>
 
@@ -113,49 +108,58 @@
     class="reporte-content"
   >
 
-    <!-- MÉTRICAS GENERALES -->
-
-    <div class="metricas-resumen">
-
-      <div>
-        <p>
-          <strong>Total de Reclamos:</strong>
-          {{ reporte.totalReclamos }}
-        </p>
-        <p>
-          <strong>Tiempo Promedio de Resolución:</strong>
+    <!-- INDICADORES: fila propia, uno al lado del otro -->
+    <dl class="indicadores metricas-resumen">
+      <div class="indicador">
+        <dt>Total de reclamos</dt>
+        <dd>{{ reporte.totalReclamos }}</dd>
+      </div>
+      <div class="indicador">
+        <dt>Tiempo promedio de resolución</dt>
+        <dd>
           <ng-container *ngIf="reporte.tiempoPromedioResolucionDias !== null; else sinDatos">
-            {{ reporte.tiempoPromedioResolucionDias | number:'1.0-0' }} días
+            {{ reporte.tiempoPromedioResolucionDias | number:'1.0-0' }} <span class="indicador__unidad">días</span>
           </ng-container>
-          <ng-template #sinDatos>Sin datos</ng-template>
-        </p>
+          <ng-template #sinDatos><span class="indicador__sin-datos">Sin datos</span></ng-template>
+        </dd>
       </div>
-
-      <div class="controles-graficos">
-        <div class="selector-graficos">
-          <label for="grafico-reporte">Seleccionar gráfico</label>
-          <select id="grafico-reporte" [ngModel]="graficoSeleccionado"
-                  (ngModelChange)="seleccionarGrafico($event)" aria-controls="grafico-seleccionado">
-            <option *ngFor="let opcion of opcionesGrafico" [ngValue]="opcion">{{ opcion.etiqueta }}</option>
-          </select>
-        </div>
-        <div class="selector-graficos">
-          <label for="tipo-grafico-reporte">Tipo de gráfico</label>
-          <select id="tipo-grafico-reporte" [ngModel]="tipoVisual"
-                  (ngModelChange)="seleccionarTipo($event)" aria-controls="grafico-seleccionado">
-            <option *ngFor="let tipo of tiposDisponibles" [value]="tipo">{{ etiquetasTipo[tipo] }}</option>
-          </select>
-        </div>
+      <div class="indicador">
+        <dt>Abiertos</dt>
+        <dd>{{ totalAbiertos }}</dd>
       </div>
+      <div class="indicador">
+        <dt>Cerrados</dt>
+        <dd>{{ totalCerrados }}</dd>
+      </div>
+    </dl>
 
-    </div>
-
-    <p *ngIf="reporte.totalReclamos === 0">
-      No hay reclamos con los filtros seleccionados.
-    </p>
-
+    <!-- GRÁFICO: los selectores van en su encabezado, junto al título -->
     <section class="grafico-reclamos" id="grafico-seleccionado" aria-labelledby="tituloGrafico">
-      <h2 id="tituloGrafico">{{ graficoSeleccionado.etiqueta }}</h2>
+      <div class="grafico-encabezado">
+        <h2 id="tituloGrafico">{{ graficoSeleccionado.etiqueta }}</h2>
+
+        <div class="controles-graficos">
+          <div class="selector-graficos">
+            <label for="grafico-reporte">Gráfico</label>
+            <select id="grafico-reporte" [ngModel]="graficoSeleccionado"
+                    (ngModelChange)="seleccionarGrafico($event)" aria-controls="grafico-seleccionado">
+              <option *ngFor="let opcion of opcionesGrafico" [ngValue]="opcion">{{ opcion.etiqueta }}</option>
+            </select>
+          </div>
+          <div class="selector-graficos">
+            <label for="tipo-grafico-reporte">Tipo</label>
+            <select id="tipo-grafico-reporte" [ngModel]="tipoVisual"
+                    (ngModelChange)="seleccionarTipo($event)" aria-controls="grafico-seleccionado">
+              <option *ngFor="let tipo of tiposDisponibles" [value]="tipo">{{ etiquetasTipo[tipo] }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p class="grafico-vacio" *ngIf="reporte.totalReclamos === 0">
+        No hay reclamos con los filtros seleccionados.
+      </p>
+
       <div class="grafico-contenedor">
         <canvas *ngIf="tipoVisual === 'line'" #graficoMensual role="img"
                 [attr.aria-label]="descripcionBarras('mes', graficoSeleccionado.etiqueta)"></canvas>

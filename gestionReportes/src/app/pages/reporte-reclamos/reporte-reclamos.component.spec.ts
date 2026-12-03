@@ -84,6 +84,17 @@ describe('ReporteReclamosComponent', () => {
     expect(component.isLoading).toBeFalse();
   });
 
+  it('el gráfico mensual muestra solo los meses del rango de fechas', () => {
+    component.filtroFechaDesde = '2026-11-19';
+    component.filtroFechaHasta = '2026-12-03';
+    component.aplicarFiltros();
+    const descripcion = component.descripcionBarras('mes', 'Cantidad por mes');
+    expect(descripcion).toContain('Nov:');
+    expect(descripcion).toContain('Dic:');
+    expect(descripcion).not.toContain('Oct:');
+    expect(descripcion).not.toContain('Ene:');
+  });
+
   it('muestra Sin datos cuando no hay resoluciones y muestra cero como dato valido', () => {
     component.reporte.tiempoPromedioResolucionDias = null;
     fixture.detectChanges();

@@ -3,9 +3,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ReclamoService } from '../../core/services/reclamo.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Reclamo, SIN_ASIGNAR } from '../../models/reclamo.model';
-import { EstadoReclamo, MotivoDenuncia } from '../../models/reclamo.enums';
+import { EstadoReclamo, MotivoDenuncia, RolUsuario } from '../../models/reclamo.enums';
 import { RUTAS } from '../../core/config/navegacion.config';
+import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { compararPorUrgencia } from '../../shared/utils/prioridad';
 
 @Component({
   selector: 'app-modificar-reclamo',
@@ -22,6 +24,8 @@ export class ModificarReclamoComponent implements OnInit, OnDestroy {
 
   readonly EstadoReclamo = EstadoReclamo;
   nuevaObservacion: string = '';
+  // Resumen que pide el diálogo "Resolver reclamo" (obligatorio; lo ve el ciudadano)
+  resumenResolucion: string = '';
   readonly motivos = Object.values(MotivoDenuncia);
   motivoDenuncia: MotivoDenuncia | '' = '';
   detalleDenuncia: string = '';
@@ -29,12 +33,19 @@ export class ModificarReclamoComponent implements OnInit, OnDestroy {
   eliminadoExito: boolean = false;
   private redireccion?: ReturnType<typeof setTimeout>;
 
+  // Opciones del combobox de folios. reclamosVisibles$ ya viene filtrado por rol:
+  // el administrador ve todos y el agente solo los que tiene asignados.
+  opcionesReclamos: Reclamo[] = [];
+  readonly esAdmin: boolean;
+  private suscripciones = new Subscription();
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private reclamoService: ReclamoService,
     private authService: AuthService
   ) {
+    this.esAdmin = this.authService.obtenerRolActual() === RolUsuario.ADMINISTRADOR;
   }
 
   get agenteActual(): string {
@@ -42,6 +53,13 @@ export class ModificarReclamoComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Mismo orden que la bandeja: abiertos y más urgentes primero, cerrados al final
+    this.suscripciones.add(
+      this.reclamoService.reclamosVisibles$.subscribe(lista => {
+        this.opcionesReclamos = [...lista].sort(compararPorUrgencia);
+      })
+    );
+
     this.route.queryParams.subscribe(params => {
       if (params['folio']) {
         this.busquedaFolio = params['folio'];
@@ -52,6 +70,13 @@ export class ModificarReclamoComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.redireccion);
+    this.suscripciones.unsubscribe();
+  }
+
+  // Se eligió un reclamo en el combobox de folios
+  elegirFolio(reclamo: Reclamo): void {
+    this.busquedaFolio = reclamo.folio;
+    this.buscarReclamo();
   }
 
   buscarReclamo(): void {
@@ -96,7 +121,7 @@ export class ModificarReclamoComponent implements OnInit, OnDestroy {
       ? this.reclamoService.registrarAvance(folio, this.nuevaObservacion)
       : accion === 'rechazar'
         ? this.reclamoService.rechazarReclamo(folio, this.nuevaObservacion)
-        : this.reclamoService.resolverReclamo(folio);
+        : this.reclamoService.resolverReclamo(folio, this.resumenResolucion);
     this.sinPermiso = !guardado;
     if (guardado) {
       this.busquedaFolio = folio;
@@ -110,6 +135,19 @@ export class ModificarReclamoComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  abrirResolucion(dialogo: HTMLDialogElement): void {
+    this.sinPermiso = false;
+    this.resumenResolucion = '';
+    dialogo.showModal();
+  }
+
+  // Confirmación del diálogo: cierra el reclamo con el resumen escrito
+  confirmarResolucion(dialogo: HTMLDialogElement): void {
+    if (!this.resumenResolucion.trim()) return;
+    this.ejecutar('resolver');
+    if (!this.sinPermiso) dialogo.close();
+  }
 
   pedirConfirmacion(): void {
     if (this.motivoDenuncia) this.confirmandoEliminacion = true;

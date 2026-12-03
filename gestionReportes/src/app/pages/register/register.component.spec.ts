@@ -77,8 +77,10 @@ describe('RegistroComponent', () => {
 
   it('should register the citizen and navigate to login after success', () => {
     authService.registrarCiudadano.and.returnValue(of(void 0));
-    component.nombre = 'Ana Pérez';
+    component.nombre = ' Ana Pérez ';
+    component.idnyc = '123 456 789';
     component.email = 'ana@example.com';
+    component.telefono = ' +12125551234 ';
     component.password = 'secreto';
     component.confirmarPassword = 'secreto';
     const formulario = crearFormulario(false);
@@ -87,6 +89,8 @@ describe('RegistroComponent', () => {
 
     expect(authService.registrarCiudadano).toHaveBeenCalledWith({
       nombre: 'Ana Pérez',
+      idnyc: '123 456 789',
+      telefono: '+12125551234',
       email: 'ana@example.com',
       password: 'secreto'
     });
@@ -96,10 +100,22 @@ describe('RegistroComponent', () => {
     });
   });
 
+  it('should avoid registering with an invalid IDNYC', () => {
+    component.idnyc = '12345';
+    component.password = 'secreto';
+    component.confirmarPassword = 'secreto';
+
+    component.onSubmit(crearFormulario(false));
+
+    expect(component.errorDelIdnyc).toBe('El IDNYC debe tener 9 dígitos.');
+    expect(authService.registrarCiudadano).not.toHaveBeenCalled();
+  });
+
   it('should show the service error when registration fails', () => {
     authService.registrarCiudadano.and.returnValue(
       throwError(() => new Error('El correo ya está registrado.'))
     );
+    component.idnyc = '123456789';
     component.password = 'secreto';
     component.confirmarPassword = 'secreto';
     const formulario = crearFormulario(false);

@@ -1,16 +1,23 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { NgForm } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { ReclamoService } from '../../core/services/reclamo.service';
-import { AgenteGestion, RegistroDto } from '../../models/usuario.model';
+import { AgenteGestion, RegistroAgenteDto } from '../../models/usuario.model';
+import { errorIdnyc, PATRON_IDNYC } from '../../shared/utils/documentos';
+import { esReclamoAbierto } from '../../shared/utils/prioridad';
 
 @Component({
   selector: 'app-gestion-agentes',
   templateUrl: './gestion-agentes.component.html',
   styleUrls: ['./gestion-agentes.component.css']
 })
-export class GestionAgentesComponent implements OnInit {
+export class GestionAgentesComponent implements OnInit, OnDestroy {
   agentes: AgenteGestion[] = [];
+
+  // Reclamos abiertos de cada agente (id del agente -> cantidad)
+  private carga = new Map<number, number>();
+  private suscripciones = new Subscription();
 
   mostrarFormulario = false;
   cargando = false;
@@ -18,8 +25,11 @@ export class GestionAgentesComponent implements OnInit {
   mensajeExito = '';
   agenteAEliminar: AgenteGestion | null = null;
 
+  readonly patronIdnyc = PATRON_IDNYC;
+
   // Datos del formulario de alta
   nombre = '';
+  idnyc = '';
   email = '';
   password = '';
   confirmarPassword = '';
@@ -34,6 +44,32 @@ export class GestionAgentesComponent implements OnInit {
   ngOnInit(): void {
     this.usuarioActualId = this.authService.obtenerUsuarioActual()?.id ?? null;
     this.cargarAgentes();
+
+    // El administrador ve todos los reclamos: con ellos se cuenta la carga de cada agente
+    this.suscripciones.add(
+      this.reclamoService.reclamosVisibles$.subscribe(reclamos => {
+        const carga = new Map<number, number>();
+        for (const reclamo of reclamos) {
+          if (reclamo.agenteId && esReclamoAbierto(reclamo)) {
+            carga.set(reclamo.agenteId, (carga.get(reclamo.agenteId) ?? 0) + 1);
+          }
+        }
+        this.carga = carga;
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.suscripciones.unsubscribe();
+  }
+
+  reclamosActivos(agente: AgenteGestion): number {
+    return this.carga.get(agente.id) ?? 0;
+  }
+
+  // Mismas reglas del IDNYC que en el registro de ciudadanos
+  get errorDelIdnyc(): string {
+    return errorIdnyc(this.idnyc);
   }
 
   // Se usa en la plantilla para avisar si las dos contraseñas no son iguales
@@ -55,7 +91,7 @@ export class GestionAgentesComponent implements OnInit {
   }
 
   crearAgente(formulario: NgForm): void {
-    if (formulario.invalid || !this.passwordsCoinciden) {
+    if (formulario.invalid || !this.passwordsCoinciden || this.errorDelIdnyc) {
       formulario.control.markAllAsTouched();
       return;
     }
@@ -68,8 +104,9 @@ export class GestionAgentesComponent implements OnInit {
     this.mensajeExito = '';
     this.cargando = true;
 
-    const datos: RegistroDto = {
+    const datos: RegistroAgenteDto = {
       nombre: this.nombre,
+      idnyc: this.idnyc,
       email: this.email,
       password: this.password
     };
@@ -86,7 +123,7 @@ export class GestionAgentesComponent implements OnInit {
         this.cargando = false;
         this.errorMessage = error instanceof Error
           ? error.message
-          : 'No se pudo crear la cuenta del agente. Inténtalo nuevamente.';
+          : 'No se pudo crear la cuenta del agente. Inténtelo nuevamente.';
       }
     });
   }
@@ -121,7 +158,7 @@ export class GestionAgentesComponent implements OnInit {
       this.agenteAEliminar = null;
       this.errorMessage = error instanceof Error
         ? error.message
-        : 'No se pudo eliminar la cuenta. Inténtalo nuevamente.';
+        : 'No se pudo eliminar la cuenta. Inténtelo nuevamente.';
     }
   }
 
@@ -136,6 +173,7 @@ export class GestionAgentesComponent implements OnInit {
 
   private limpiarFormulario(): void {
     this.nombre = '';
+    this.idnyc = '';
     this.email = '';
     this.password = '';
     this.confirmarPassword = '';

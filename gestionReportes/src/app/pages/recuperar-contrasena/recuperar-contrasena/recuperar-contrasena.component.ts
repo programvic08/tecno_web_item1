@@ -38,7 +38,7 @@ export class RecuperarContrasenaComponent {
     this.authService.solicitarRecuperacion(this.email).subscribe({
       next: () => {
         this.cargando = false;
-        this.successMessage = 'Código enviado. (Revisa la consola F12 para ver el código simulado).';
+        this.successMessage = 'Código enviado. (Revise la consola F12 para ver el código simulado).';
         setTimeout(() => {
           this.successMessage = '';
           this.paso = 2;
@@ -47,7 +47,7 @@ export class RecuperarContrasenaComponent {
       },
       error: (err) => {
         this.cargando = false;
-        this.errorMessage = err.message || 'Ocurrió un error al procesar tu solicitud.';
+        this.errorMessage = err.message || 'Ocurrió un error al procesar su solicitud.';
       }
     });
   }
