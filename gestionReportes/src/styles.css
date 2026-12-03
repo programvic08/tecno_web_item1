@@ -14,6 +14,10 @@
   --font-body: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-heading: Georgia, serif;
   --radius-sm: 4px;
+  --radius-table: 12px;
+  --estado-recibido: #0369a1;
+  --estado-en-proceso: #92400e;
+  --estado-cerrado: #374151;
   --content-max-width: 1100px;
   --primary-blue-hover: #173f65;
   --surface-muted: #f3f8fa;
@@ -116,12 +120,12 @@ app-status-badge .badge {
 
 app-status-badge .recibido {
   background-color: #e0f2fe;
-  color: #0369a1;
+  color: var(--estado-recibido);
 }
 
 app-status-badge .en-proceso {
   background-color: #fef3c7;
-  color: #92400e;
+  color: var(--estado-en-proceso);
 }
 
 app-status-badge .resuelto {
@@ -131,7 +135,29 @@ app-status-badge .resuelto {
 
 app-status-badge .cerrado {
   background-color: #f3f4f6;
-  color: #374151;
+  color: var(--estado-cerrado);
+}
+
+.tabla-redondeada {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-table);
+  overflow: auto;
+}
+
+.tabla-redondeada > table tr > :is(th, td):first-child {
+  border-inline-start-width: 0;
+}
+
+.tabla-redondeada > table tr > :is(th, td):last-child {
+  border-inline-end-width: 0;
+}
+
+.tabla-redondeada > table > :is(thead, tbody, tfoot):first-child > tr:first-child > :is(th, td) {
+  border-top-width: 0;
+}
+
+.tabla-redondeada > table > :is(thead, tbody, tfoot):last-child > tr:last-child > :is(th, td) {
+  border-bottom-width: 0;
 }
 
 /* Pagina: bandeja-reclamos */
@@ -173,7 +199,7 @@ app-reporte-reclamos > :where(.container) .row {
 }
 
 app-bandeja-reclamos > :where(.container) .col-md-3 label,
-app-reporte-reclamos > :where(.container) .col-md-3 label {
+app-reporte-reclamos > :where(.container) :is(.col-md-3, .selector-graficos) label {
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
@@ -182,7 +208,7 @@ app-reporte-reclamos > :where(.container) .col-md-3 label {
 app-bandeja-reclamos > :where(.container) .col-md-3 input,
 app-bandeja-reclamos > :where(.container) .col-md-3 select,
 app-reporte-reclamos > :where(.container) .col-md-3 input,
-app-reporte-reclamos > :where(.container) .col-md-3 select {
+app-reporte-reclamos > :where(.container) :is(.col-md-3, .selector-graficos) select {
   width: 100%;
   height: var(--field-height);
   padding: 0 var(--field-padding-x);
@@ -243,7 +269,16 @@ app-bandeja-reclamos > :where(.container) .text-center {
 }
 
 app-bandeja-reclamos > :where(.container) .tabla-scroll {
-  overflow-x: auto;
+  max-height: clamp(16rem, calc(100dvh - 28rem), 36rem);
+  overscroll-behavior-y: contain;
+  scroll-padding-top: 3rem;
+}
+
+app-bandeja-reclamos > :where(.container) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-shadow: inset 0 -1px var(--border-color);
 }
 
 app-bandeja-reclamos > :where(.container) .acciones-tabla {
@@ -920,10 +955,7 @@ app-historial > :where(.page-layout) .select-filter {
 }
 
 app-historial > :where(.page-layout) .table-card {
-  overflow-x: auto;
   background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
 }
 
 app-historial > :where(.page-layout) table {
@@ -1207,6 +1239,115 @@ app-recuperar-contrasena > :where(.contenedor-login) .login-footer {
   font-size: 14px;
 }
 
+app-login > :where(.contenedor-login) .titulo-login {
+  margin-bottom: 30px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+app-login > :where(.contenedor-login) .icono-login {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+  background: var(--primary-blue);
+  color: var(--card-bg);
+}
+
+app-login > :where(.contenedor-login) .icono-login::before {
+  content: '';
+  position: absolute;
+  inset: 16px 16px 16px auto;
+  width: 8px;
+  border: 2px solid currentColor;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+app-login > :where(.contenedor-login) .icono-login span {
+  position: relative;
+  width: 14px;
+  height: 2px;
+  margin-right: 8px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+app-login > :where(.contenedor-login) .icono-login span::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+app-login > :where(.contenedor-login) .titulo-login h1 {
+  margin-bottom: 10px;
+  color: var(--text-dark);
+  font-size: 2rem;
+}
+
+app-login > :where(.contenedor-login) .formulario-login {
+  padding: 28px;
+  border-radius: 8px;
+}
+
+app-login > :where(.contenedor-login) .form-elements label {
+  font-size: 0.875rem;
+}
+
+app-login > :where(.contenedor-login) .form-elements input {
+  font-size: 1rem;
+}
+
+app-login > :where(.contenedor-login) .form-elements:has(+ .recuperar-contraseña) {
+  margin-bottom: 6px;
+}
+
+app-login > :where(.contenedor-login) .recuperar-contraseña {
+  margin-bottom: 18px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+app-login > :where(.contenedor-login) .recuperar-contraseña a {
+  text-decoration: none;
+}
+
+app-login > :where(.contenedor-login) .recuperar-contraseña a:hover {
+  text-decoration: underline;
+}
+
+app-login > :where(.contenedor-login) .btn-ingresar {
+  min-height: 48px;
+}
+
+app-login > :where(.contenedor-login) .divider {
+  margin: 20px 0 16px;
+}
+
+app-login > :where(.contenedor-login) .usuario p {
+  margin-bottom: 10px;
+  font-size: 0.8125rem;
+}
+
+app-login > :where(.contenedor-login) .user-buttons {
+  gap: 8px;
+}
+
+app-login > :where(.contenedor-login) .btn-user {
+  flex: 1 1 7rem;
+  min-height: 34px;
+  font-size: 0.8125rem;
+}
+
 @media (max-width: 480px) {
 
   app-login > :where(.contenedor-login) .formulario-login,
@@ -1335,20 +1476,17 @@ app-modificar-reclamo > :where(.modificar-container) .resumen-reclamo {
 
 app-modificar-reclamo > :where(.modificar-container) .edit-header {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
 app-modificar-reclamo > :where(.modificar-container) .edit-header h3 {
-  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-size: 1.1875rem;
   line-height: 1.25;
 }
 
-app-modificar-reclamo > :where(.modificar-container) .categoria-reclamo,
-app-modificar-reclamo > :where(.modificar-container) .datos-reclamo,
 app-modificar-reclamo > :where(.modificar-container) .descripcion-reclamo {
   color: var(--text-dark);
   font-size: 1.0625rem;
@@ -1394,11 +1532,43 @@ app-modificar-reclamo > :where(.modificar-container) .campo label {
   margin-bottom: 6px;
 }
 
+app-modificar-reclamo > :where(.modificar-container) .encabezado-observacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .encabezado-observacion label {
+  margin-bottom: 0;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .encabezado-observacion .btn-cancelar {
+  margin-inline-start: auto;
+}
+
 app-modificar-reclamo > :where(.modificar-container) .acciones {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
   margin-top: 24px;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .acciones-reclamo {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .grupo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .grupo-acciones + .grupo-acciones {
+  margin-inline-start: auto;
 }
 
 app-modificar-reclamo > :where(.modificar-container) .btn-cancelar {
@@ -1437,18 +1607,24 @@ app-modificar-reclamo > :where(.modificar-container) .error-card {
 }
 
 app-modificar-reclamo > :where(.modificar-container) .datos-reclamo {
-  display: grid;
-  gap: 4px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--text-dark);
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
-app-modificar-reclamo > :where(.modificar-container) .ubicacion-reclamo {
-  color: var(--primary-blue);
-  font-size: 1.1875rem;
+app-modificar-reclamo > :where(.modificar-container) .datos-reclamo :is(th, td) {
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  text-align: left;
+  vertical-align: top;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .datos-reclamo th {
+  width: 40%;
+  background: var(--bg-color);
 }
 
 app-modificar-reclamo > :where(.modificar-container) .descripcion-reclamo {
@@ -1472,7 +1648,7 @@ app-modificar-reclamo > :where(.modificar-container) .bitacora {
   border-radius: var(--radius-sm);
 }
 
-app-modificar-reclamo > :where(.modificar-container) .historial-bitacora {
+app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion) {
   width: min(640px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   margin: auto;
@@ -1484,12 +1660,16 @@ app-modificar-reclamo > :where(.modificar-container) .historial-bitacora {
   overflow-wrap: anywhere;
 }
 
-app-modificar-reclamo > :where(.modificar-container) .historial-bitacora::backdrop {
+app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion)::backdrop {
   background: rgb(0 0 0 / 50%);
 }
 
-app-modificar-reclamo > :where(.modificar-container) .historial-bitacora .sub-text {
+app-modificar-reclamo > :where(.modificar-container) :is(.historial-bitacora, .modal-moderacion) .sub-text {
   margin-bottom: 12px;
+}
+
+app-modificar-reclamo > :where(.modificar-container) .modal-moderacion .campo + .campo {
+  margin-top: 12px;
 }
 
 app-modificar-reclamo > :where(.modificar-container) .bitacora p {
@@ -1792,14 +1972,6 @@ app-reporte-reclamos > :where(.container) .grafico-reclamos .nota-grafico {
   font-size: 12px;
 }
 
-app-reporte-reclamos > :where(.container) .grafico-reclamos details {
-  margin-top: 16px;
-}
-
-app-reporte-reclamos > :where(.container) .grafico-reclamos summary {
-  cursor: pointer;
-}
-
 @media (max-width: 600px) {
 
   app-reporte-reclamos > :where(.container) .grafico-reclamos {
@@ -1821,15 +1993,24 @@ app-reporte-reclamos > :where(.container) .cargando p {
   text-align: center;
 }
 
-/* Titulos de las secciones de tablas: mismo ritmo vertical que la tarjeta del
-   grafico, que de otro modo quedaba pegada a la tabla anterior. */
-app-reporte-reclamos > :where(.container) .reporte-content > section > h2 {
-  margin: 24px 0 12px;
+app-reporte-reclamos > :where(.container) .controles-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  flex: 0 1 30rem;
+  width: 100%;
+  gap: 12px;
+}
+
+app-reporte-reclamos > :where(.container) .selector-graficos label {
   color: var(--primary-blue);
-  font-size: 22px;
 }
 
 app-reporte-reclamos > :where(.container) .metricas-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 16px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
@@ -1837,8 +2018,8 @@ app-reporte-reclamos > :where(.container) .metricas-resumen {
   margin-bottom: 24px;
 }
 
-app-reporte-reclamos > :where(.container) .metricas-resumen p {
-  margin-bottom: 8px;
+app-reporte-reclamos > :where(.container) .metricas-resumen p + p {
+  margin-top: 8px;
 }
 
 app-reporte-reclamos > :where(.container) h4 {
@@ -1891,6 +2072,7 @@ app-gestion-agentes > :where(.page-layout) .subtitulo {
 }
 
 /* Botones de la pagina: mismas medidas que el resto del sitio. */
+app-modificar-reclamo > :where(.modificar-container) .btn-peligro,
 app-gestion-agentes > :where(.page-layout) :is(.btn-nuevo, .btn-primario, .btn-secundario, .btn-peligro, .btn-eliminar) {
   display: inline-flex;
   align-items: center;
@@ -1925,6 +2107,7 @@ app-gestion-agentes > :where(.page-layout) .btn-secundario:hover {
   background: #e3e8ec;
 }
 
+app-modificar-reclamo > :where(.modificar-container) .btn-peligro,
 app-gestion-agentes > :where(.page-layout) .btn-peligro,
 app-gestion-agentes > :where(.page-layout) .btn-eliminar:hover {
   background: var(--error-color);
@@ -1932,6 +2115,7 @@ app-gestion-agentes > :where(.page-layout) .btn-eliminar:hover {
   border: 1px solid var(--error-color);
 }
 
+app-modificar-reclamo > :where(.modificar-container) .btn-peligro:hover,
 app-gestion-agentes > :where(.page-layout) .btn-peligro:hover {
   background: #7f1d1d;
   border-color: #7f1d1d;
@@ -2005,10 +2189,7 @@ app-gestion-agentes > :where(.page-layout) .modal .acciones {
 
 /* Listado */
 app-gestion-agentes > :where(.page-layout) .table-card {
-  overflow-x: auto;
   background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
 }
 
 app-gestion-agentes > :where(.page-layout) .agentes-table {

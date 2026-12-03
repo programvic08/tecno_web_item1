@@ -14,6 +14,21 @@ import { ReclamoService } from '../../core/services/reclamo.service';
 import { ReporteEstadistico } from '../../models/reclamo.model';
 import { EstadoReclamo } from '../../models/reclamo.enums';
 
+type TipoGraficoBarras = 'mes' | 'estado' | 'categoria';
+type OpcionGrafico = { tipo: 'linea' | TipoGraficoBarras; etiqueta: string };
+type TipoVisual = 'line' | 'bar' | 'pie';
+
+const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+const COLOR_ESTADO: Record<string, string> = {
+  [EstadoReclamo.RECIBIDO]: '--estado-recibido',
+  [EstadoReclamo.EN_REVISION]: '--estado-recibido',
+  [EstadoReclamo.EN_PROCESO]: '--estado-en-proceso',
+  [EstadoReclamo.RESUELTO]: '--success-color',
+  [EstadoReclamo.RECHAZADO]: '--error-color',
+  [EstadoReclamo.CERRADO]: '--estado-cerrado'
+};
+
 @Component({
   selector: 'app-reporte-reclamos',
   templateUrl: './reporte-reclamos.component.html',
@@ -61,6 +76,44 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
   >;
 
   private canvas?: HTMLCanvasElement;
+  private canvasBarras?: HTMLCanvasElement;
+  private graficoBarras?: Chart<'bar' | 'pie', (number | null)[], string>;
+  private tipoGraficoRenderizado?: 'bar' | 'pie';
+
+  readonly opcionesGrafico: OpcionGrafico[] = [
+    { tipo: 'linea', etiqueta: 'Evolución mensual' },
+    { tipo: 'mes', etiqueta: 'Cantidad por mes' },
+    { tipo: 'estado', etiqueta: 'Reclamos por estado' },
+    { tipo: 'categoria', etiqueta: 'Reclamos por categoría' }
+  ];
+  graficoSeleccionado = this.opcionesGrafico[0];
+  tipoVisual: TipoVisual = 'line';
+  readonly etiquetasTipo: Record<TipoVisual, string> = {
+    line: 'Líneas', bar: 'Barras', pie: 'Circular'
+  };
+
+  get tiposDisponibles(): TipoVisual[] {
+    const tipo = this.graficoSeleccionado.tipo;
+    return tipo === 'linea' || tipo === 'mes' ? ['line', 'bar'] : ['bar', 'pie'];
+  }
+
+  @ViewChild('graficoBarras')
+  set referenciaBarras(elemento: ElementRef<HTMLCanvasElement> | undefined) {
+    this.graficoBarras?.destroy();
+    this.graficoBarras = undefined;
+    this.canvasBarras = elemento?.nativeElement;
+    this.actualizarBarras();
+  }
+
+  seleccionarGrafico(opcion: OpcionGrafico): void {
+    this.graficoSeleccionado = opcion;
+    this.seleccionarTipo(opcion.tipo === 'linea' ? 'line' : 'bar');
+  }
+
+  seleccionarTipo(tipo: TipoVisual): void {
+    this.tipoVisual = tipo;
+    this.actualizarBarras();
+  }
 
   // ==========================================
   // 3. REFERENCIA AL CANVAS
@@ -170,6 +223,7 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
           this.isLoading = false;
 
           this.actualizarGrafico();
+          this.actualizarBarras();
         },
 
         error: () => {
@@ -292,11 +346,7 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const meses = [
-      'Ene', 'Feb', 'Mar', 'Abr',
-      'May', 'Jun', 'Jul', 'Ago',
-      'Sep', 'Oct', 'Nov', 'Dic'
-    ];
+    const meses = MESES;
 
     const cantidades =
       this.obtenerCantidadesMensuales();
@@ -492,9 +542,84 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
     );
   }
 
-  // ==========================================
-  // 12. LIMPIEZA DE RECURSOS
-  // ==========================================
+  private datosBarras(tipo: TipoGraficoBarras) {
+    switch (tipo) {
+      case 'mes':
+        return { etiquetas: MESES, cantidades: this.obtenerCantidadesMensuales() };
+      case 'estado':
+        return {
+          etiquetas: this.reporte.reclamosPorEstado.map(item => item.estado),
+          cantidades: this.reporte.reclamosPorEstado.map(item => item.cantidad)
+        };
+      case 'categoria':
+        return {
+          etiquetas: this.reporte.reclamosPorCategoria.map(item => item.categoria),
+          cantidades: this.reporte.reclamosPorCategoria.map(item => item.cantidad)
+        };
+    }
+  }
+
+  descripcionBarras(tipo: TipoGraficoBarras, titulo: string): string {
+    const { etiquetas, cantidades } = this.datosBarras(tipo);
+    const resumen = etiquetas.flatMap((etiqueta, indice) =>
+      cantidades[indice] === null ? [] : [`${etiqueta}: ${cantidades[indice]}`]
+    );
+    return `${titulo}. ${resumen.join(', ')}`;
+  }
+
+  private actualizarBarras(): void {
+    const canvas = this.canvasBarras;
+    const tipoVisual = this.tipoVisual;
+    if (!canvas || tipoVisual === 'line') {
+      return;
+    }
+    const seleccion = this.graficoSeleccionado.tipo;
+    const tipo = seleccion === 'linea' ? 'mes' : seleccion;
+    const { etiquetas, cantidades } = this.datosBarras(tipo);
+    const estilos = getComputedStyle(canvas);
+    const color = (variable: string) => estilos.getPropertyValue(variable).trim();
+    const circular = tipoVisual === 'pie';
+    const paleta = ['--primary-blue', '--accent-blue', '--success-color', '--nyc-red'];
+    const colores = tipo === 'estado'
+      ? etiquetas.map(estado => color(circular && estado === EstadoReclamo.EN_REVISION
+        ? '--accent-blue'
+        : COLOR_ESTADO[estado] ?? '--estado-cerrado'))
+      : circular
+        ? etiquetas.map((_, indice) => color(paleta[indice % paleta.length]))
+        : color('--primary-blue');
+    const datasets = [{
+      label: 'Cantidad de reclamos',
+      data: cantidades,
+      backgroundColor: colores,
+      borderRadius: 4,
+      maxBarThickness: 56
+    }];
+    const existente = this.graficoBarras;
+    if (existente && this.tipoGraficoRenderizado === tipoVisual) {
+      existente.data = { labels: etiquetas, datasets };
+      existente.update();
+      return;
+    }
+    existente?.destroy();
+    this.tipoGraficoRenderizado = tipoVisual;
+    this.graficoBarras = new Chart(canvas, {
+      type: tipoVisual,
+      data: { labels: etiquetas, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: circular, position: 'bottom' } },
+        scales: circular ? undefined : {
+          x: { grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            title: { display: true, text: 'Cantidad de reclamos' }
+          }
+        }
+      }
+    });
+  }
 
   ngOnDestroy(): void {
 
@@ -502,5 +627,6 @@ export class ReporteReclamosComponent implements OnInit, OnDestroy {
 
     this.grafico?.destroy();
     this.grafico = undefined;
+    this.graficoBarras?.destroy();
   }
 }

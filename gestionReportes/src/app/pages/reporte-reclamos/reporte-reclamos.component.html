@@ -117,31 +117,36 @@
 
     <div class="metricas-resumen">
 
-      <p>
-        <strong>Total de Reclamos:</strong>
-        {{ reporte.totalReclamos }}
-      </p>
+      <div>
+        <p>
+          <strong>Total de Reclamos:</strong>
+          {{ reporte.totalReclamos }}
+        </p>
+        <p>
+          <strong>Tiempo Promedio de Resolución:</strong>
+          <ng-container *ngIf="reporte.tiempoPromedioResolucionDias !== null; else sinDatos">
+            {{ reporte.tiempoPromedioResolucionDias | number:'1.0-0' }} días
+          </ng-container>
+          <ng-template #sinDatos>Sin datos</ng-template>
+        </p>
+      </div>
 
-      <p>
-        <strong>Tiempo Promedio de Resolución:</strong>
-
-        <ng-container
-          *ngIf="
-            reporte.tiempoPromedioResolucionDias !== null;
-            else sinDatos
-          "
-        >
-          {{
-            reporte.tiempoPromedioResolucionDias
-              | number:'1.0-0'
-          }}
-          días
-        </ng-container>
-
-        <ng-template #sinDatos>
-          Sin datos
-        </ng-template>
-      </p>
+      <div class="controles-graficos">
+        <div class="selector-graficos">
+          <label for="grafico-reporte">Seleccionar gráfico</label>
+          <select id="grafico-reporte" [ngModel]="graficoSeleccionado"
+                  (ngModelChange)="seleccionarGrafico($event)" aria-controls="grafico-seleccionado">
+            <option *ngFor="let opcion of opcionesGrafico" [ngValue]="opcion">{{ opcion.etiqueta }}</option>
+          </select>
+        </div>
+        <div class="selector-graficos">
+          <label for="tipo-grafico-reporte">Tipo de gráfico</label>
+          <select id="tipo-grafico-reporte" [ngModel]="tipoVisual"
+                  (ngModelChange)="seleccionarTipo($event)" aria-controls="grafico-seleccionado">
+            <option *ngFor="let tipo of tiposDisponibles" [value]="tipo">{{ etiquetasTipo[tipo] }}</option>
+          </select>
+        </div>
+      </div>
 
     </div>
 
@@ -149,139 +154,14 @@
       No hay reclamos con los filtros seleccionados.
     </p>
 
-    <!-- ====================================== -->
-    <!-- GRÁFICO DE LÍNEAS -->
-    <!-- ====================================== -->
-
-    <section
-      class="grafico-reclamos"
-      aria-labelledby="tituloGraficoMensual"
-    >
-
-      <h2 id="tituloGraficoMensual">
-        Cantidad de reclamos por mes
-      </h2>
-
-      <p>
-        Evolución mensual de la cantidad de reclamos
-        ingresados, según los filtros seleccionados.
-      </p>
-
+    <section class="grafico-reclamos" id="grafico-seleccionado" aria-labelledby="tituloGrafico">
+      <h2 id="tituloGrafico">{{ graficoSeleccionado.etiqueta }}</h2>
       <div class="grafico-contenedor">
-
-        <canvas
-          #graficoMensual
-          role="img"
-          aria-label="Gráfico de líneas de cantidad de reclamos por mes"
-        >
-          Gráfico de cantidad mensual de reclamos.
-        </canvas>
-
+        <canvas *ngIf="tipoVisual === 'line'" #graficoMensual role="img"
+                [attr.aria-label]="descripcionBarras('mes', graficoSeleccionado.etiqueta)"></canvas>
+        <canvas *ngIf="tipoVisual !== 'line'" #graficoBarras role="img"
+                [attr.aria-label]="descripcionBarras(graficoSeleccionado.tipo === 'linea' ? 'mes' : graficoSeleccionado.tipo, graficoSeleccionado.etiqueta)"></canvas>
       </div>
-
-      <!-- TABLA DE RESPALDO -->
-
-      <details>
-
-        <summary>
-          Ver cantidades por mes
-        </summary>
-
-        <table>
-
-          <thead>
-            <tr>
-              <th scope="col">Mes</th>
-              <th scope="col">
-                Cantidad de reclamos
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            <tr
-              *ngFor="let item of reporte.reclamosPorMes"
-            >
-              <td>{{ item.mes }}</td>
-              <td>{{ item.cantidad }}</td>
-            </tr>
-
-          </tbody>
-
-        </table>
-
-      </details>
-
-    </section>
-
-    <!-- ====================================== -->
-    <!-- RECLAMOS POR ESTADO -->
-    <!-- ====================================== -->
-
-    <section>
-
-      <h2>Reclamos por Estado</h2>
-
-      <table>
-
-        <thead>
-          <tr>
-            <th scope="col">Estado</th>
-            <th scope="col">Cantidad</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr
-            *ngFor="let item of reporte.reclamosPorEstado"
-          >
-            <td>
-              <app-status-badge
-                [estado]="item.estado"
-              ></app-status-badge>
-            </td>
-
-            <td>{{ item.cantidad }}</td>
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </section>
-
-    <!-- ====================================== -->
-    <!-- RECLAMOS POR CATEGORÍA -->
-    <!-- ====================================== -->
-
-    <section>
-
-      <h2>Reclamos por Categoría</h2>
-
-      <table>
-
-        <thead>
-          <tr>
-            <th scope="col">Categoría</th>
-            <th scope="col">Cantidad</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr
-            *ngFor="let item of reporte.reclamosPorCategoria"
-          >
-            <td>{{ item.categoria }}</td>
-            <td>{{ item.cantidad }}</td>
-          </tr>
-
-        </tbody>
-
-      </table>
-
     </section>
 
   </div>

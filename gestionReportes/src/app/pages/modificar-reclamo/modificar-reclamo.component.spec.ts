@@ -46,19 +46,20 @@ describe('ModificarReclamoComponent', () => {
     component.buscarReclamo();
     fixture.detectChanges();
     const html: HTMLElement = fixture.nativeElement;
-    expect(html.textContent).toContain('Registrar avance');
-    expect(html.textContent).toContain('Rechazar reclamo');
+    const acciones = html.querySelector('form .acciones')!;
+    expect(acciones.textContent).toContain('Registrar avance');
+    expect(acciones.textContent).toContain('Rechazar reclamo');
     expect(html.textContent).not.toContain('Resolver reclamo');
     expect((html.querySelector('button[type=submit]') as HTMLButtonElement).disabled).toBeTrue();
     component.nuevaObservacion = 'Trabajo realizado';
     component.ejecutar('avance');
     fixture.detectChanges();
-    expect(html.textContent).toContain('Agregar avance');
-    expect(html.textContent).toContain('Resolver reclamo');
+    expect(acciones.textContent).toContain('Agregar avance');
+    expect(acciones.textContent).toContain('Resolver reclamo');
     expect(html.textContent).not.toContain('Rechazar reclamo');
 
-    const botonHistorial = html.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
-    const historial = html.querySelector<HTMLDialogElement>('dialog')!;
+    const botonHistorial = html.querySelector<HTMLButtonElement>('.encabezado-observacion button[aria-haspopup="dialog"]')!;
+    const historial = html.querySelector<HTMLDialogElement>('.historial-bitacora')!;
     component.nuevaObservacion = 'Borrador del siguiente avance';
     fixture.detectChanges();
     expect(historial.open).toBeFalse();
@@ -71,9 +72,36 @@ describe('ModificarReclamoComponent', () => {
 
     component.ejecutar('resolver');
     fixture.detectChanges();
-    expect(html.textContent).toContain('Resultado del cierre:');
+    expect(html.querySelector('.datos-reclamo')?.textContent).toContain('Resultado del cierre');
     expect(html.textContent).toContain('Resuelto');
     expect(html.querySelector('form textarea')).toBeNull();
+  });
+
+  it('abre moderación desde la fila de acciones y pide confirmación antes de eliminar', () => {
+    const service = TestBed.inject(ReclamoService);
+    const eliminar = spyOn(service, 'denunciarYEliminar');
+    component.busquedaFolio = 'REC-2026-002';
+    component.buscarReclamo();
+    component.nuevaObservacion = 'Borrador';
+    fixture.detectChanges();
+
+    const html: HTMLElement = fixture.nativeElement;
+    const acciones = html.querySelector('.acciones-reclamo')!;
+    const moderacion = html.querySelector<HTMLDialogElement>('.modal-moderacion')!;
+    expect(acciones.querySelector('a')?.textContent).toContain('Volver a Bandeja');
+    expect(moderacion.open).toBeFalse();
+    acciones.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!.click();
+    expect(moderacion.open).toBeTrue();
+    expect(moderacion.querySelector<HTMLButtonElement>('.btn-guardar')!.disabled).toBeTrue();
+
+    component.motivoDenuncia = component.motivos[0];
+    fixture.detectChanges();
+    moderacion.querySelector<HTMLButtonElement>('.btn-guardar')!.click();
+    fixture.detectChanges();
+    expect(moderacion.textContent).toContain('Sí, eliminar');
+    expect(eliminar).not.toHaveBeenCalled();
+    expect(component.nuevaObservacion).toBe('Borrador');
+    moderacion.close();
   });
 
   for (const accion of ['resolver', 'rechazar'] as const) {
