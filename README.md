@@ -105,10 +105,9 @@ npm install -g @angular/cli@15
 ## <img src="https://api.iconify.design/lucide/terminal.svg?color=%23008ccb" width="20" height="20" alt=""> Instalación y ejecución
 
 ```bash
-# 1. Clonar el repositorio y entrar a la rama de desarrollo
+# 1. Clonar el repositorio 
 git clone https://github.com/programvic08/tecno_web_item1.git
 cd tecno_web_item1
-git switch develop
 
 # 2. Instalar dependencias
 cd gestionReportes
