@@ -46,6 +46,11 @@ export interface Reclamo {
   agenteAsignado: string;          // nombre para mostrar
   agenteId?: number | null;        // id del agente responsable (la autorización usa este dato, no el nombre)
   usuarioId?: number;
+  eliminado?: boolean;
+  motivoEliminacion?: string;
+  detalleEliminacion?: string;
+  eliminadoPor?: string;
+  fechaEliminacion?: string;
   bitacora?: EntradaBitacora[];
 }
 

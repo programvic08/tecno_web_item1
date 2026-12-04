@@ -1,4 +1,19 @@
-<app-como-hago-para titulo="¿Cómo hago para…?" [tareas]="tareas" [sobreCarrusel]="false"></app-como-hago-para>
+<!-- Resumen de la bandeja: cada tarjeta abre la bandeja con ese filtro aplicado.
+     Bloque de prueba: si no convence, se quita borrando esta sección y su parte en el .ts. -->
+<section class="seccion mis-reclamos" aria-labelledby="titulo-resumen">
+  <div class="contenedor">
+    <h2 class="titulo-seccion" id="titulo-resumen">{{ esAdmin ? 'Resumen de reclamos' : 'Resumen de su bandeja' }}</h2>
+    <ul class="mis-reclamos__estados">
+      <li *ngFor="let tarjeta of resumen">
+        <a class="tarjeta resumen-estado" [ngClass]="'resumen-estado--' + tarjeta.tono" [routerLink]="rutas.bandeja" [queryParams]="tarjeta.filtros"
+           [attr.aria-label]="tarjeta.cantidad + ' ' + tarjeta.etiqueta + ': ver en la bandeja'">
+          <span class="resumen-estado__numero">{{ tarjeta.cantidad }}</span>
+          <span class="resumen-estado__etiqueta">{{ tarjeta.etiqueta }}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
 
 <section class="seccion">
   <div class="contenedor">
@@ -18,9 +33,9 @@
       <article class="tarjeta modulo">
         <div class="tarjeta__cuerpo cuerpo">
           <span class="material-symbols-outlined icono">edit_note</span>
-          <h3>Modificar reclamos</h3>
+          <h3>Gestionar reclamos</h3>
           <p>{{ esAdmin ? 'Actualice estados, cambie prioridades, añada observaciones o reasigne responsables.' : 'Actualice el estado y la prioridad de sus reclamos y añada observaciones.' }}</p>
-          <a class="boton" [routerLink]="rutas.modificar">Gestionar reclamos</a>
+          <a class="boton" [routerLink]="rutas.modificar">Ir a Gestionar</a>
         </div>
       </article>
 

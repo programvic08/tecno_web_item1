@@ -29,9 +29,9 @@ export class LoginComponent {
     // Avisos según de dónde llegó el usuario (snapshot: no hay suscripción)
     const motivo = this.route.snapshot.queryParamMap.get('motivo');
     if (motivo === MOTIVO_SESION_EXPIRADA) {
-      this.errorMessage = 'Tu sesión expiró. Vuelve a iniciar sesión.';
+      this.errorMessage = 'Su sesión expiró. Vuelva a iniciar sesión.';
     } else if (motivo === MOTIVO_CUENTA_CREADA) {
-      this.mensajeExito = 'Cuenta creada con éxito. Ya puedes iniciar sesión.';
+      this.mensajeExito = 'Cuenta creada con éxito. Ya puede iniciar sesión.';
     }
   }
 
@@ -76,7 +76,7 @@ export class LoginComponent {
         this.cargando = false;
         this.errorMessage = error instanceof Error
           ? error.message
-          : 'No se pudo iniciar sesión. Inténtalo nuevamente.';
+          : 'No se pudo iniciar sesión. Inténtelo nuevamente.';
       }
     });
   }

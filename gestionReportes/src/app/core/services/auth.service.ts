@@ -3,7 +3,8 @@ import { Router, UrlTree } from '@angular/router';
 import { BehaviorSubject, Observable, map, tap, timer } from 'rxjs';
 import { RolUsuario } from '../../models/reclamo.enums';
 import { RUTAS } from '../config/navegacion.config';
-import { ActualizarPerfilDto, AgenteAsignable, AgenteGestion, AgenteRegistrado, CuentaPrueba, LoginDto, RegistroDto, TokenPayload, Usuario, UsuarioRegistrado } from '../../models/usuario.model';
+import { ActualizarPerfilDto, AgenteAsignable, AgenteGestion, AgenteRegistrado, CuentaPrueba, LoginDto, RegistroAgenteDto, RegistroCiudadanoDto, TokenPayload, Usuario, UsuarioRegistrado } from '../../models/usuario.model';
+import { errorIdnyc, normalizarIdnyc } from '../../shared/utils/documentos';
 
 // Valor del query param con el que se avisa en el login que la sesión venció
 export const MOTIVO_SESION_EXPIRADA = 'sesion-expirada';
@@ -20,24 +21,29 @@ export class AuthService {
   private readonly usuariosMock: Usuario[] = [
     {
       id: 1, nombre: 'Ciudadano de Prueba', email: 'ciudadano@gmail.com',
-      rol: RolUsuario.CIUDADANO, telefono: '', direccion: ''
+      rol: RolUsuario.CIUDADANO, telefono: '+12125550101', direccion: '',
+      idnyc: '100200301'
     },
     {
       id: 3, nombre: 'Agente Pérez', email: 'agente@gmail.com',
-      rol: RolUsuario.AGENTE, telefono: '', direccion: ''
+      rol: RolUsuario.AGENTE, telefono: '+12125550103', direccion: '',
+      idnyc: '100200303'
     },
     {
       id: 2, nombre: 'Agente Municipal de Prueba', email: 'admin@gmail.com',
-      rol: RolUsuario.ADMINISTRADOR, telefono: '', direccion: ''
+      rol: RolUsuario.ADMINISTRADOR, telefono: '+12125550102', direccion: '',
+      idnyc: '100200302'
     },
     // Segundas cuentas de prueba. Los ids altos evitan chocar con cuentas ya registradas en localStorage.
     {
       id: 1001, nombre: 'Valentina Rojas', email: 'ciudadano2@gmail.com',
-      rol: RolUsuario.CIUDADANO, telefono: '', direccion: ''
+      rol: RolUsuario.CIUDADANO, telefono: '', direccion: '',
+      idnyc: '100200304'
     },
     {
       id: 1002, nombre: 'Agente Gómez', email: 'agente2@gmail.com',
-      rol: RolUsuario.AGENTE, telefono: '', direccion: ''
+      rol: RolUsuario.AGENTE, telefono: '+12125550105', direccion: '',
+      idnyc: '100200305'
     }
   ];
 
@@ -105,7 +111,7 @@ export class AuthService {
         }
 
         if (!cuenta.activo) {
-          throw new Error('Tu cuenta está desactivada. Contacta al administrador.');
+          throw new Error('Su cuenta está desactivada. Contacte al administrador.');
         }
 
         const usuario = this.leerPerfil(cuenta.id);
@@ -121,7 +127,7 @@ export class AuthService {
   // Crea una cuenta nueva. El rol NO viene del formulario: el registro público
   // solo crea ciudadanos. Las cuentas de administrador existen únicamente
   // como cuentas de prueba (o, con backend, las crearía otro administrador).
-  registrarCiudadano(datos: RegistroDto): Observable<void> {
+  registrarCiudadano(datos: RegistroCiudadanoDto): Observable<void> {
     return timer(400).pipe(
       map(() => {
         const email = datos.email.trim().toLowerCase();
@@ -130,14 +136,26 @@ export class AuthService {
           throw new Error('Ya existe una cuenta con ese correo.');
         }
 
+        // Mismas reglas que el formulario, por si alguien llama al servicio directamente
+        const errorDoc = errorIdnyc(datos.idnyc);
+        if (errorDoc) {
+          throw new Error(errorDoc);
+        }
+
+        const idnyc = normalizarIdnyc(datos.idnyc);
+        if (this.idnycYaRegistrado(idnyc)) {
+          throw new Error('Ya existe una cuenta con ese IDNYC.');
+        }
+
         const registrados = this.leerRegistrados();
         const nueva: UsuarioRegistrado = {
           id: this.siguienteId(),
           nombre: datos.nombre.trim(),
           email,
           password: datos.password,
-          telefono: '',
-          direccion: ''
+          telefono: (datos.telefono ?? '').trim(),
+          direccion: '',
+          idnyc
         };
 
         localStorage.setItem(this.claveUsuarios, JSON.stringify([...registrados, nueva]));
@@ -146,14 +164,24 @@ export class AuthService {
   }
 
   // Crea una cuenta de agente desde la pantalla del administrador. Las
-  // validaciones de correo y contraseña son las mismas del registro público.
-  registrarAgente(datos: RegistroDto): Observable<void> {
+  // validaciones de correo, IDNYC y contraseña son las mismas del registro público.
+  registrarAgente(datos: RegistroAgenteDto): Observable<void> {
     return timer(400).pipe(
       map(() => {
         const email = datos.email.trim().toLowerCase();
 
         if (this.correoYaRegistrado(email)) {
           throw new Error('Ya existe una cuenta con ese correo.');
+        }
+
+        const errorDoc = errorIdnyc(datos.idnyc);
+        if (errorDoc) {
+          throw new Error(errorDoc);
+        }
+
+        const idnyc = normalizarIdnyc(datos.idnyc);
+        if (this.idnycYaRegistrado(idnyc)) {
+          throw new Error('Ya existe una cuenta con ese IDNYC.');
         }
 
         if (datos.password.length < 6) {
@@ -166,7 +194,8 @@ export class AuthService {
           nombre: datos.nombre.trim(),
           email,
           password: datos.password,
-          activo: true
+          activo: true,
+          idnyc
         };
 
         localStorage.setItem(this.claveAgentes, JSON.stringify([...agentes, nuevo]));
@@ -251,7 +280,7 @@ export class AuthService {
   eliminarAgente(id: number): void {
     const actual = this.usuarioSubject.value;
     if (actual?.id === id) {
-      throw new Error('No puedes eliminar tu propia cuenta.');
+      throw new Error('No puede eliminar su propia cuenta.');
     }
 
     // Las cuentas base viven en el código: solo la del agente se puede dar de
@@ -478,6 +507,15 @@ export class AuthService {
       || this.leerAgentes().some(a => a.email === email);
   }
 
+  // Un mismo IDNYC no puede tener dos cuentas (ciudadanos, agentes ni cuentas
+  // base). Igual que con el correo, el de una cuenta base eliminada queda libre.
+  private idnycYaRegistrado(idnyc: string): boolean {
+    const eliminados = this.leerAgentesBaseEliminados();
+    return this.usuariosMock.some(u => u.idnyc === idnyc && !eliminados.includes(u.id))
+      || this.leerRegistrados().some(u => u.idnyc === idnyc)
+      || this.leerAgentes().some(a => a.idnyc === idnyc);
+  }
+
   private siguienteId(): number {
     const ids = [
       ...this.usuariosMock.map(u => u.id),
@@ -527,7 +565,8 @@ export class AuthService {
       email: registrada.email,
       rol: RolUsuario.CIUDADANO,
       telefono: registrada.telefono ?? '',
-      direccion: registrada.direccion ?? ''
+      direccion: registrada.direccion ?? '',
+      idnyc: registrada.idnyc
     };
   }
 
@@ -539,7 +578,8 @@ export class AuthService {
       email: agente.email,
       rol: RolUsuario.AGENTE,
       telefono: '',
-      direccion: ''
+      direccion: '',
+      idnyc: agente.idnyc
     };
   }
 
@@ -584,13 +624,14 @@ export class AuthService {
     }
 
     try {
-      // id, correo y rol no se editan: siempre mandan los de la cuenta
+      // id, correo, rol e IDNYC no se editan: siempre mandan los de la cuenta
       return {
         ...base,
         ...(JSON.parse(guardado) as Partial<Usuario>),
         id: base.id,
         email: base.email,
-        rol: base.rol
+        rol: base.rol,
+        idnyc: base.idnyc
       };
     } catch {
       // JSON corrupto en localStorage: se ignora y se usa el perfil base
@@ -646,7 +687,7 @@ export class AuthService {
         const datos = JSON.parse(guardadoStr);
         if (datos.exp <= this.ahoraEnSegundos()) {
           localStorage.removeItem(`recuperacion_${emailLimpio}`);
-          throw new Error('El código ha expirado. Solicita uno nuevo.');
+          throw new Error('El código ha expirado. Solicite uno nuevo.');
         }
 
         // PROTECCIÓN: Si codigoIngresado es null/undefined, se convierte en '' para evitar el error

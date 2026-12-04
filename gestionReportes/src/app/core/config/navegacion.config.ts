@@ -30,7 +30,7 @@ export const PESTANAS_CIUDADANO: PestanaSubnav[] = [
 
 export const PESTANAS_ADMIN: PestanaSubnav[] = [
   { etiqueta: 'Bandeja', ruta: RUTAS.bandeja },
-  { etiqueta: 'Modificar', ruta: RUTAS.modificar },
+  { etiqueta: 'Gestionar', ruta: RUTAS.modificar },
   { etiqueta: 'Reportes', ruta: RUTAS.reportes }
 ];
 
@@ -79,7 +79,8 @@ export function apartadosPortal(rol: RolUsuario | null): ApartadoPortal[] {
   if (esPersonal) {
     apartados.push(
       { etiqueta: 'Bandeja', ruta: RUTAS.bandeja, prefijos: [RUTAS.bandeja] },
-      { etiqueta: 'Modificar', ruta: RUTAS.modificar, prefijos: [RUTAS.modificar] },
+      // La ruta sigue siendo /modificar-reclamo; en pantalla se llama "Gestionar".
+      { etiqueta: 'Gestionar', ruta: RUTAS.modificar, prefijos: [RUTAS.modificar] },
       { etiqueta: 'Reportes', ruta: RUTAS.reportes, prefijos: [RUTAS.reportes] }
     );
   }

@@ -5,6 +5,7 @@ import { ReclamoService } from '../../core/services/reclamo.service';
 import { AuthService } from '../../core/services/auth.service';
 import { USUARIO_ADMIN_PRUEBA } from '../../testing/usuarios-prueba';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import Chart from 'chart.js/auto';
 
 import { ReporteReclamosComponent } from './reporte-reclamos.component';
 
@@ -31,6 +32,42 @@ describe('ReporteReclamosComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('muestra un solo gráfico según la opción seleccionada', () => {
+    const html: HTMLElement = fixture.nativeElement;
+    const selector = html.querySelector<HTMLSelectElement>('#grafico-reporte')!;
+    const selectorTipo = html.querySelector<HTMLSelectElement>('#tipo-grafico-reporte')!;
+    const panel = html.querySelector('#grafico-seleccionado')!;
+    expect(selector.options.length).toBe(4);
+    expect(Chart.getChart(panel.querySelector('canvas')!)?.getDatasetMeta(0).type).toBe('line');
+
+    for (const indice of [1, 2, 3, 0]) {
+      const opcion = component.opcionesGrafico[indice];
+      selector.selectedIndex = indice;
+      selector.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(component.graficoSeleccionado).toBe(opcion);
+      expect(panel.querySelectorAll('canvas').length).toBe(1);
+      const grafico = Chart.getChart(panel.querySelector('canvas')!);
+      expect(grafico?.getDatasetMeta(0).type).toBe(opcion.tipo === 'linea' ? 'line' : 'bar');
+      if (opcion.tipo === 'mes') {
+        expect(grafico?.data.labels?.length).toBe(12);
+      }
+      if (opcion.tipo === 'estado') {
+        expect(Array.isArray(grafico?.data.datasets[0].backgroundColor)).toBeTrue();
+      }
+
+      const tipos = Array.from(selectorTipo.options, tipo => tipo.value);
+      expect(tipos).toEqual(opcion.tipo === 'linea' || opcion.tipo === 'mes'
+        ? ['line', 'bar'] : ['bar', 'pie']);
+      const alternativo = tipos.find(tipo => tipo !== component.tipoVisual)!;
+      selectorTipo.value = alternativo;
+      selectorTipo.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(panel.querySelectorAll('canvas').length).toBe(1);
+      expect(Chart.getChart(panel.querySelector('canvas')!)?.getDatasetMeta(0).type).toBe(alternativo);
+    }
+  });
+
   it('envia los filtros actuales al aplicar filtros y actualiza el reporte', () => {
     const service = TestBed.inject(ReclamoService);
     const obtener = spyOn(service, 'obtenerReporte').and.callThrough();
@@ -45,6 +82,17 @@ describe('ReporteReclamosComponent', () => {
     });
     expect(component.reporte.totalReclamos).toBe(1);
     expect(component.isLoading).toBeFalse();
+  });
+
+  it('el gráfico mensual muestra solo los meses del rango de fechas', () => {
+    component.filtroFechaDesde = '2026-11-19';
+    component.filtroFechaHasta = '2026-12-03';
+    component.aplicarFiltros();
+    const descripcion = component.descripcionBarras('mes', 'Cantidad por mes');
+    expect(descripcion).toContain('Nov:');
+    expect(descripcion).toContain('Dic:');
+    expect(descripcion).not.toContain('Oct:');
+    expect(descripcion).not.toContain('Ene:');
   });
 
   it('muestra Sin datos cuando no hay resoluciones y muestra cero como dato valido', () => {

@@ -4,6 +4,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { UserhomeComponent } from './userhome.component';
 import { ReportesCarouselComponent } from '../../shared/components/reportes-carousel/reportes-carousel.component';
 import { FaqComponent } from '../../shared/components/faq/faq.component';
+import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
+import { FechaCortaPipe } from '../../shared/pipes/fecha-corta.pipe';
 import { ReclamoService } from '../../core/services/reclamo.service';
 import { AuthService } from '../../core/services/auth.service';
 import { RUTAS } from '../../core/config/navegacion.config';
@@ -16,7 +18,7 @@ describe('UserhomeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [UserhomeComponent, ReportesCarouselComponent, FaqComponent]
+      declarations: [UserhomeComponent, ReportesCarouselComponent, FaqComponent, StatusBadgeComponent, FechaCortaPipe]
     })
     .compileComponents();
 
@@ -39,6 +41,22 @@ describe('UserhomeComponent', () => {
     TestBed.inject(ReclamoService).actualizarReclamo('REC-2026-001', { subcategoria: 'Escombros' });
     expect(component.diapositivas).toBe(anteriores);
     expect(component.frecuentes.length).toBe(6);
+  });
+
+  it('resume los reclamos del ciudadano por estado y muestra el más reciente', () => {
+    const reclamoService = TestBed.inject(ReclamoService);
+    let propios: { estado: string; fecha: string; folio: string }[] = [];
+    reclamoService.obtenerReclamosDeUsuario(USUARIO_ADMIN_PRUEBA.id).subscribe(lista => propios = lista).unsubscribe();
+    const total = component.resumenEstados.reduce((suma, grupo) => suma + grupo.cantidad, 0);
+    expect(component.resumenEstados.map(g => g.etiqueta)).toEqual(['Recibidos', 'En revisión', 'En proceso', 'Cerrados']);
+    expect(total).toBe(propios.length);
+    expect(component.totalMisReclamos).toBe(propios.length);
+    if (propios.length) {
+      const masReciente = [...propios].sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
+      expect(component.ultimoReclamo?.fecha).toBe(masReciente.fecha);
+    } else {
+      expect(component.ultimoReclamo).toBeNull();
+    }
   });
 
   it('conserva el enlace a la plantilla del reporte frecuente', () => {

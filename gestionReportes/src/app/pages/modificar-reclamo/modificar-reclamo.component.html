@@ -1,86 +1,213 @@
 <main class="modificar-container">
   <div class="search-card">
     <h2>Gestionar avances del reclamo</h2>
-    <p>Ingrese el número de Folio o ID para registrar un avance en el caso:</p>
+    <p>{{ esAdmin
+      ? 'Seleccione un reclamo de la lista o escriba su número de folio para registrar un avance.'
+      : 'Seleccione uno de sus reclamos asignados o escriba su número de folio para registrar un avance.' }}</p>
 
+    <label for="busqueda-folio-gestion" class="etiqueta-folio">Folio del reclamo</label>
     <div class="search-box">
-      <input 
-        type="text" 
-        [(ngModel)]="busquedaFolio" 
-        placeholder="Ej: REC-2026-101 ó 101" 
-        (keyup.enter)="buscarReclamo()"
-      />
-      <button type="button" class="btn-search" (click)="buscarReclamo()">Cargar Caso</button>
+      <!-- El agente solo ve en la lista los reclamos que tiene asignados -->
+      <app-folio-combobox
+        inputId="busqueda-folio-gestion"
+        placeholder="Ej: REC-2026-101"
+        [etiquetaLista]="esAdmin ? 'Reclamos' : 'Mis reclamos asignados'"
+        [textoSinReclamos]="esAdmin ? 'No hay reclamos registrados.' : 'No tiene reclamos asignados.'"
+        [reclamos]="opcionesReclamos"
+        [(texto)]="busquedaFolio"
+        (elegido)="elegirFolio($event)"
+        (buscar)="buscarReclamo()"></app-folio-combobox>
+      <button type="button" class="btn-search" (click)="buscarReclamo()">Cargar caso</button>
     </div>
   </div>
 
   <!-- Formularios de Modificación -->
-  <div *ngIf="reclamo" class="edit-card">
-    <div class="edit-header">
+  <div *ngIf="reclamo && !eliminadoExito" class="edit-card">
+    <div class="resumen-reclamo">
       <div>
-        <h3>Folio: {{ reclamo.folio }}</h3>
-        <span class="sub-text">Categoría: {{ reclamo.categoria }} — {{ reclamo.subcategoria }}</span>
+        <div class="edit-header">
+          <h3>Folio: {{ reclamo.folio }}</h3>
+          <app-status-badge [estado]="reclamo.estado"></app-status-badge>
+        </div>
+
+        <div class="tabla-redondeada">
+          <table class="datos-reclamo" aria-label="Datos del reclamo">
+            <tbody>
+              <tr>
+                <th scope="row">Ubicación</th>
+                <td>{{ reclamo.ubicacion }}</td>
+              </tr>
+              <tr>
+                <th scope="row">Sector/Zona</th>
+                <td>{{ reclamo.sectorZona || 'Sin indicar' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">Categoría</th>
+                <td>{{ reclamo.categoria }} — {{ reclamo.subcategoria }}</td>
+              </tr>
+              <tr>
+                <th scope="row">Prioridad</th>
+                <td><app-prioridad-badge [prioridad]="reclamo.prioridad"></app-prioridad-badge></td>
+              </tr>
+              <tr>
+                <th scope="row">Agente asignado</th>
+                <td>{{ agenteActual }}</td>
+              </tr>
+              <tr>
+                <th scope="row">Ciudadano</th>
+                <td>{{ nombreCiudadano }}</td>
+              </tr>
+              <tr *ngIf="reclamo.fechaHoraObservada as fechaObservada">
+                <th scope="row">Fecha y hora observada</th>
+                <td><time [attr.datetime]="fechaObservada">{{ fechaObservada | fechaCorta:true }}</time></td>
+              </tr>
+              <tr>
+                <th scope="row">Fecha de ingreso</th>
+                <td>{{ reclamo.fecha | fechaCorta }}</td>
+              </tr>
+              <tr *ngIf="reclamo.resultadoCierre">
+                <th scope="row">Resultado del cierre</th>
+                <td>{{ reclamo.resultadoCierre }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <section class="descripcion-reclamo" aria-labelledby="titulo-descripcion">
+          <h4 id="titulo-descripcion">Descripción del reclamo</h4>
+          <p>{{ reclamo.descripcion || 'Sin descripción' }}</p>
+        </section>
       </div>
-      <app-status-badge [estado]="reclamo.estado"></app-status-badge>
-    </div>
 
-    <div class="info-readonly">
-      <p><strong>Ciudadano:</strong> {{ nombreCiudadano }}</p>
-      <p *ngIf="reclamo.resultadoCierre"><strong>Resultado del cierre:</strong> {{ reclamo.resultadoCierre }}</p>
-      <p><strong>Ubicación:</strong> {{ reclamo.ubicacion }}</p>
-      <p><strong>Fecha de Ingreso:</strong> {{ reclamo.fecha }}</p>
-      <div class="evidencia-agente">
-  <p><strong>Evidencia adjunta:</strong></p>
-
-  <ng-container *ngIf="reclamo.evidenciaDataUrl; else sinEvidencia">
-    <p>{{ reclamo.evidenciaNombre }}</p>
-
-    <img *ngIf="reclamo.evidenciaTipo?.startsWith('image/')"
-         class="evidencia-imagen"
-         [src]="reclamo.evidenciaDataUrl"
-         [alt]="'Evidencia adjunta: ' + reclamo.evidenciaNombre">
-
-  </ng-container>
-
-  <ng-template #sinEvidencia>
-    <p>Este reclamo no tiene evidencia adjunta.</p>
-  </ng-template>
-</div>
-
-      <ng-container *ngIf="reclamo.bitacora?.length">
-        <p><strong>Bitácora de avance:</strong></p>
-        <ul class="bitacora">
-          <li *ngFor="let entrada of reclamo.bitacora">
-            {{ entrada.fecha }} · {{ entrada.autor }} ({{ entrada.estado }}): {{ entrada.observacion }}
-          </li>
-        </ul>
-      </ng-container>
+      <section class="info-readonly" [class.info-readonly--vacia]="!reclamo.evidenciaDataUrl" aria-labelledby="titulo-evidencia">
+        <h4 id="titulo-evidencia">Evidencia adjunta</h4>
+        <ng-container *ngIf="reclamo.evidenciaDataUrl; else sinEvidencia">
+          <a class="evidencia-nombre" [href]="reclamo.evidenciaDataUrl" target="_blank" rel="noopener"
+             [attr.aria-label]="'Abrir evidencia: ' + reclamo.evidenciaNombre">{{ reclamo.evidenciaNombre }}</a>
+          <img *ngIf="reclamo.evidenciaTipo?.startsWith('image/')" class="evidencia-imagen"
+               [src]="reclamo.evidenciaDataUrl" [alt]="'Evidencia adjunta: ' + reclamo.evidenciaNombre">
+        </ng-container>
+        <ng-template #sinEvidencia><p>Este reclamo no tiene evidencia adjunta.</p></ng-template>
+      </section>
     </div>
 
     <hr class="divider" />
 
     <p *ngIf="reclamo.estado === EstadoReclamo.RECIBIDO">Pendiente de asignación. Asigne un agente desde la bandeja para iniciar la gestión.</p>
-    <form *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION || reclamo.estado === EstadoReclamo.EN_PROCESO"
-          (ngSubmit)="ejecutar('avance')">
-      <div class="campo full-width">
-        <label for="observacion">{{ reclamo.estado === EstadoReclamo.EN_REVISION ? 'Observación / Bitácora' : 'Nueva actualización' }}</label>
+    <form (ngSubmit)="ejecutar('avance')">
+      <div class="campo encabezado-observacion">
+        <label *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION || reclamo.estado === EstadoReclamo.EN_PROCESO"
+               for="observacion">{{ reclamo.estado === EstadoReclamo.EN_REVISION ? 'Observación / Bitácora' : 'Nueva actualización' }}</label>
+        <button type="button" class="btn-cancelar" aria-haspopup="dialog" (click)="historial.showModal()">
+          Ver historial de bitácoras
+        </button>
+      </div>
+      <div *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION || reclamo.estado === EstadoReclamo.EN_PROCESO"
+           class="campo full-width">
         <textarea id="observacion" name="observacion" rows="3" [(ngModel)]="nuevaObservacion"
                   placeholder="Describa el avance o motivo de rechazo"></textarea>
       </div>
-      <div class="acciones">
-        <button type="submit" class="btn-guardar" [disabled]="!nuevaObservacion.trim()">
-          {{ reclamo.estado === EstadoReclamo.EN_REVISION ? 'Registrar avance' : 'Agregar avance' }}
-        </button>
-        <button *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION" type="button" class="btn-cancelar"
-                [disabled]="!nuevaObservacion.trim()" (click)="ejecutar('rechazar')">Rechazar reclamo</button>
-        <button *ngIf="reclamo.estado === EstadoReclamo.EN_PROCESO" type="button" class="btn-guardar"
-                (click)="ejecutar('resolver')">Resolver reclamo</button>
+      <div class="acciones acciones-reclamo">
+        <div class="grupo-acciones">
+          <a class="btn-cancelar" [routerLink]="rutas.bandeja">Volver a Bandeja</a>
+        </div>
+        <div *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION || reclamo.estado === EstadoReclamo.EN_PROCESO"
+             class="grupo-acciones">
+          <button type="submit" class="btn-guardar" [disabled]="!nuevaObservacion.trim()">
+            {{ reclamo.estado === EstadoReclamo.EN_REVISION ? 'Registrar avance' : 'Agregar avance' }}
+          </button>
+          <button *ngIf="reclamo.estado === EstadoReclamo.EN_REVISION" type="button" class="btn-cancelar"
+                  [disabled]="!nuevaObservacion.trim()" (click)="ejecutar('rechazar')">Rechazar reclamo</button>
+          <button *ngIf="reclamo.estado === EstadoReclamo.EN_PROCESO" type="button" class="btn-guardar"
+                  aria-haspopup="dialog" (click)="abrirResolucion(resolucion)">Resolver reclamo</button>
+        </div>
       </div>
     </form>
-    <a class="btn-cancelar" [routerLink]="rutas.bandeja">Volver a Bandeja</a>
 
+    <!-- Moderación: separada de las acciones del caso para evitar un clic por error.
+         Prueba: para volver a como estaba, mover el botón junto a "Volver a Bandeja"
+         (dentro de .acciones-reclamo) y borrar esta sección. -->
+    <section class="seccion-moderacion" aria-labelledby="titulo-seccion-moderacion">
+      <div>
+        <h4 id="titulo-seccion-moderacion">Moderación</h4>
+        <p class="sub-text">Úselo solo si el reclamo contiene lenguaje grosero, desinformación o discurso de odio.
+          El reclamo se elimina y se avisa al ciudadano.</p>
+      </div>
+      <button type="button" class="btn-peligro" aria-haspopup="dialog"
+              (click)="sinPermiso = false; moderacion.showModal()">Denunciar y eliminar</button>
+    </section>
 
-    <div *ngIf="sinPermiso" class="error-card" role="alert">
+    <dialog #historial class="historial-bitacora" aria-labelledby="titulo-bitacora">
+      <h4 id="titulo-bitacora">Historial de bitácoras</h4>
+      <p class="sub-text">Folio: {{ reclamo.folio }}</p>
+      <ul *ngIf="reclamo.bitacora?.length; else sinAvances" class="bitacora" tabindex="0" aria-label="Historial de avances">
+        <li *ngFor="let entrada of reclamo.bitacora">
+          <div class="bitacora-meta">
+            <time [attr.datetime]="entrada.fecha">{{ entrada.fecha | fechaCorta:true }}</time>
+            <span>{{ entrada.estado }}</span>
+          </div>
+          <strong>{{ entrada.autor }}</strong>
+          <p>{{ entrada.observacion }}</p>
+        </li>
+      </ul>
+      <ng-template #sinAvances><p>No hay avances registrados.</p></ng-template>
+      <div class="acciones">
+        <button type="button" class="btn-cancelar" autofocus (click)="historial.close()">Cerrar historial</button>
+      </div>
+    </dialog>
+    <dialog #resolucion class="modal-resolucion" aria-labelledby="titulo-resolucion">
+      <h4 id="titulo-resolucion">Resolver reclamo</h4>
+      <p class="sub-text">
+        El reclamo {{ reclamo.folio }} quedará cerrado y no se podrá reabrir.
+        {{ nombreCiudadano }} verá este resumen en el estado de su reclamo.
+      </p>
+      <div class="campo full-width">
+        <label for="resumen-resolucion">Resumen de la solución</label>
+        <textarea id="resumen-resolucion" rows="3" required [(ngModel)]="resumenResolucion"
+                  placeholder="Ej: Se reemplazó la luminaria y se verificó su funcionamiento." autofocus></textarea>
+      </div>
+      <div *ngIf="sinPermiso && resolucion.open" class="error-card" role="alert">
+        No se pudo resolver el reclamo. Verifique los permisos y el estado del caso.
+      </div>
+      <div class="acciones">
+        <button type="button" class="btn-cancelar" (click)="resolucion.close()">Cancelar</button>
+        <button type="button" class="btn-guardar" [disabled]="!resumenResolucion.trim()"
+                (click)="confirmarResolucion(resolucion)">Sí, resolver</button>
+      </div>
+    </dialog>
+    <dialog #moderacion class="modal-moderacion" aria-labelledby="titulo-moderacion"
+            (close)="cancelarEliminacion()">
+      <h4 id="titulo-moderacion">Mecanismo de moderación</h4>
+      <p class="sub-text">Úselo si el reclamo contiene lenguaje grosero, desinformación o discurso de odio. El reclamo se elimina y se avisa al ciudadano.</p>
+      <div class="campo full-width">
+        <label for="motivo-denuncia">Motivo</label>
+        <select id="motivo-denuncia" [(ngModel)]="motivoDenuncia" [disabled]="confirmandoEliminacion" autofocus>
+          <option value="" disabled>Seleccione un motivo</option>
+          <option *ngFor="let m of motivos" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+      <div class="campo full-width">
+        <label for="detalle-denuncia">Detalle (opcional)</label>
+        <textarea id="detalle-denuncia" rows="2" [(ngModel)]="detalleDenuncia" [disabled]="confirmandoEliminacion"></textarea>
+      </div>
+      <div class="acciones" *ngIf="!confirmandoEliminacion; else confirmacion">
+        <button type="button" class="btn-cancelar" (click)="moderacion.close()">Cerrar</button>
+        <button type="button" class="btn-guardar" [disabled]="!motivoDenuncia" (click)="pedirConfirmacion()">Denunciar y eliminar</button>
+      </div>
+      <ng-template #confirmacion>
+        <div class="error-card" role="alert">
+          <p>¿Eliminar el reclamo {{ reclamo.folio }} por «{{ motivoDenuncia }}»? Se avisará a {{ nombreCiudadano }}.</p>
+          <div class="acciones">
+            <button type="button" class="btn-guardar" (click)="denunciarYEliminar()">Sí, eliminar</button>
+            <button type="button" class="btn-cancelar" (click)="cancelarEliminacion()">Cancelar</button>
+          </div>
+        </div>
+      </ng-template>
+      <div *ngIf="sinPermiso && moderacion.open" class="error-card" role="alert">
+        No se pudo eliminar el reclamo. Verifique los permisos y el motivo seleccionado.
+      </div>
+    </dialog>
+
+    <div *ngIf="sinPermiso && !moderacion.open && !resolucion.open" class="error-card" role="alert">
       No se pudo realizar la acción. Verifique los permisos, el estado y la observación.
     </div>
 

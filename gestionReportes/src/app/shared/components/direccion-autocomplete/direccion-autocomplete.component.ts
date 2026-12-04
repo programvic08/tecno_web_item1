@@ -28,7 +28,7 @@ export class DireccionAutocompleteComponent implements OnInit, OnDestroy, Contro
   @Output() direccionSeleccionada = new EventEmitter<DireccionSugerencia>();
 
   @Input() inputId = 'direccion';
-  @Input() placeholder = 'Escribe una calle y número...';
+  @Input() placeholder = 'Escriba una calle y número...';
   @Input() required = false;
   @Input() disabled = false;
 
@@ -62,7 +62,7 @@ export class DireccionAutocompleteComponent implements OnInit, OnDestroy, Contro
           switchMap(() => this.geocoding.buscar(texto)),
           tap(resultados => this.sinResultados = resultados.length === 0),
           catchError(() => {
-            this.errorBusqueda = 'No se pudo consultar. Puedes escribir la direccion manualmente.';
+            this.errorBusqueda = 'No se pudo consultar. Puede escribir la dirección manualmente.';
             return of([]);
           })
         );

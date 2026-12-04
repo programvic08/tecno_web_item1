@@ -1,37 +1,66 @@
 <div class="contenedor-login">
   <div class="titulo-login">
+    <span class="icono-registro" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <line x1="19" y1="8" x2="19" y2="14"></line>
+        <line x1="22" y1="11" x2="16" y2="11"></line>
+      </svg>
+    </span>
     <h1>Crear cuenta</h1>
-    <p>Regístrate como ciudadano para usar el sistema municipal</p>
+    <p>Regístrese en el portal municipal</p>
   </div>
 
   <div class="formulario-login">
-    <form #formRegistro="ngForm" (ngSubmit)="onSubmit(formRegistro)">
+    <!-- Grilla de dos columnas: nombre e IDNYC, correo y teléfono, contraseña y su repetición -->
+    <form #formRegistro="ngForm" (ngSubmit)="onSubmit(formRegistro)" class="grilla-registro">
       <div class="form-elements">
         <label for="nombre">Nombre completo</label>
         <input type="text" id="nombre" name="nombre" [(ngModel)]="nombre" #nombreInput="ngModel"
-               placeholder="Tu nombre y apellido" autocomplete="name" required minlength="3" maxlength="60"
+               placeholder="Ej: Juan Pérez" autocomplete="name" required minlength="3" maxlength="60"
                pattern="\S.*">
         <small class="error-campo" *ngIf="nombreInput.invalid && (nombreInput.dirty || nombreInput.touched)">
           <span *ngIf="nombreInput.errors?.['required']">El nombre es obligatorio.</span>
           <span *ngIf="nombreInput.errors?.['minlength']">Debe tener al menos 3 caracteres.</span>
-          <span *ngIf="nombreInput.errors?.['pattern']">El nombre no puede empezar con espacios.</span>
+          <span *ngIf="nombreInput.errors?.['pattern']">No puede empezar con espacios.</span>
+        </small>
+      </div>
+
+      <div class="form-elements">
+        <label for="idnyc">IDNYC</label>
+        <input type="text" id="idnyc" name="idnyc" [(ngModel)]="idnyc" #idnycInput="ngModel"
+               placeholder="Ej: 123 456 789" inputmode="numeric" maxlength="11" [pattern]="patronIdnyc"
+               autocomplete="off" required>
+        <small class="error-campo" *ngIf="(idnycInput.dirty || idnycInput.touched) && errorDelIdnyc">
+          {{ errorDelIdnyc }}
         </small>
       </div>
 
       <div class="form-elements">
         <label for="email">Correo electrónico</label>
         <input type="email" id="email" name="email" [(ngModel)]="email" #emailInput="ngModel"
-               placeholder="tucorreo@ejemplo.com" autocomplete="username" required email>
+               placeholder="nombre@ejemplo.com" autocomplete="username" required email>
         <small class="error-campo" *ngIf="emailInput.invalid && (emailInput.dirty || emailInput.touched)">
           <span *ngIf="emailInput.errors?.['required']">El correo es obligatorio.</span>
-          <span *ngIf="emailInput.errors?.['email']">Ingresa un correo válido.</span>
+          <span *ngIf="emailInput.errors?.['email']">Ingrese un correo válido.</span>
+        </small>
+      </div>
+
+      <div class="form-elements">
+        <label for="telefono">Teléfono (opcional)</label>
+        <input type="tel" id="telefono" name="telefono" [(ngModel)]="telefono" #telefonoInput="ngModel"
+               placeholder="Ej: +12125551234" autocomplete="tel" pattern="\s*\+?[0-9]{8,12}\s*">
+        <small class="error-campo" *ngIf="telefonoInput.invalid && (telefonoInput.dirty || telefonoInput.touched)">
+          Ingrese un teléfono válido (8 a 12 dígitos, puede partir con +).
         </small>
       </div>
 
       <div class="form-elements">
         <label for="password">Contraseña</label>
         <input type="password" id="password" name="password" [(ngModel)]="password" #passwordInput="ngModel"
-               placeholder="••••••••" autocomplete="new-password" required minlength="6">
+               placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
         <small class="error-campo" *ngIf="passwordInput.invalid && (passwordInput.dirty || passwordInput.touched)">
           <span *ngIf="passwordInput.errors?.['required']">La contraseña es obligatoria.</span>
           <span *ngIf="passwordInput.errors?.['minlength']">Debe tener al menos 6 caracteres.</span>
@@ -39,25 +68,25 @@
       </div>
 
       <div class="form-elements">
-        <label for="confirmarPassword">Confirmar contraseña</label>
+        <label for="confirmarPassword">Repetir contraseña</label>
         <input type="password" id="confirmarPassword" name="confirmarPassword" [(ngModel)]="confirmarPassword"
-               #confirmarInput="ngModel" placeholder="••••••••" autocomplete="new-password" required>
+               #confirmarInput="ngModel" placeholder="Repita su contraseña" autocomplete="new-password" required>
         <small class="error-campo"
                *ngIf="(confirmarInput.dirty || confirmarInput.touched) && (confirmarInput.invalid || !passwordsCoinciden)">
-          <span *ngIf="confirmarInput.errors?.['required']">Confirma tu contraseña.</span>
+          <span *ngIf="confirmarInput.errors?.['required']">Confirme su contraseña.</span>
           <span *ngIf="!confirmarInput.errors?.['required'] && !passwordsCoinciden">Las contraseñas no coinciden.</span>
         </small>
       </div>
 
-      <p class="mensaje-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+      <p class="mensaje-error grilla-registro__completa" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
-      <button type="submit" class="btn-ingresar" [disabled]="cargando">
+      <button type="submit" class="btn-ingresar grilla-registro__completa" [disabled]="cargando">
         {{ cargando ? 'Creando cuenta...' : 'Crear cuenta' }}
       </button>
     </form>
   </div>
 
   <div class="login-footer">
-    <p>¿Ya tienes cuenta? <a [routerLink]="rutas.login">Inicia sesión</a></p>
+    <p>¿Ya tiene cuenta? <a [routerLink]="rutas.login">Inicie sesión</a></p>
   </div>
 </div>

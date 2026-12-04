@@ -1,12 +1,53 @@
 <app-reportes-carousel [items]="diapositivas" [intervalMs]="6000" (irASeccion)="irASeccion($event)"></app-reportes-carousel>
 
+<!-- Mis reclamos: resumen del ciudadano. Bloque de prueba: si no convence, se puede
+     quitar borrando esta sección y su parte en userhome.component.ts. -->
+<section class="seccion mis-reclamos" aria-labelledby="titulo-mis-reclamos">
+  <div class="contenedor">
+    <h2 class="titulo-seccion" id="titulo-mis-reclamos">Mis reclamos</h2>
+
+    <div class="mis-reclamos__grilla" *ngIf="totalMisReclamos > 0; else sinReclamos">
+      <ul class="mis-reclamos__estados">
+        <li *ngFor="let grupo of resumenEstados">
+          <a class="tarjeta resumen-estado" [ngClass]="'resumen-estado--' + grupo.tono" [routerLink]="rutaHistorial" [queryParams]="{ estado: grupo.filtro }"
+             [attr.aria-label]="grupo.cantidad + ' ' + grupo.etiqueta + ': ver en el historial'">
+            <span class="resumen-estado__numero">{{ grupo.cantidad }}</span>
+            <span class="resumen-estado__etiqueta">{{ grupo.etiqueta }}</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Toda la tarjeta es el enlace al estado del reclamo, igual que las de estados -->
+      <a class="tarjeta ultimo-reclamo" *ngIf="ultimoReclamo as ultimo"
+         [routerLink]="rutaEstado" [queryParams]="{ folio: ultimo.folio }"
+         [attr.aria-label]="'Su último reclamo, ' + ultimo.folio + ', ' + ultimo.estado + ': ver estado'">
+        <span class="ultimo-reclamo__titulo">Su último reclamo · {{ ultimo.fecha | fechaCorta }}</span>
+        <span class="ultimo-reclamo__cabecera">
+          <strong>{{ ultimo.folio }}</strong>
+          <app-status-badge [estado]="ultimo.estado"></app-status-badge>
+        </span>
+        <span class="ultimo-reclamo__detalle">{{ ultimo.subcategoria }}</span>
+      </a>
+    </div>
+
+    <ng-template #sinReclamos>
+      <div class="tarjeta">
+        <div class="tarjeta__cuerpo mis-reclamos__vacio">
+          <p>Aún no tiene reclamos registrados.</p>
+          <a class="boton" [routerLink]="rutaCrear">Crear mi primer reclamo</a>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
 <section class="seccion" id="reportes-frecuentes" #reportesFrecuentes>
   <div class="contenedor">
     <h2 class="titulo-seccion">Reportes más comunes</h2>
 
-    <p class="intro">Esto es lo que más reportan los vecinos en los últimos 30 días. Pulsa <b>Reportar</b>
-      y completa un reporte predefinido con los datos del lugar, fecha y evidencia. ¿Es otro problema?
-      <a [routerLink]="rutaCrear">Crea un reclamo</a>.</p>
+    <p class="intro">Esto es lo que más reportan los vecinos en los últimos 30 días. Presione <b>Reportar</b>
+      y complete un reporte predefinido con los datos del lugar, fecha y evidencia. ¿Es otro problema?
+      <a [routerLink]="rutaCrear">Cree un reclamo</a>.</p>
 
     <div class="cartas-wrap">
       <button type="button" class="flecha prev" (click)="desplazar(-1)"

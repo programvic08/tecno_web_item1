@@ -33,6 +33,9 @@ import { FooterComponent } from './shared/components/footer/footer.component';
 import { StatusBadgeComponent } from './shared/components/status-badge/status-badge.component';
 import { FaqComponent } from './shared/components/faq/faq.component';
 import { AgenteComboboxComponent } from './shared/components/agente-combobox/agente-combobox.component';
+import { FolioComboboxComponent } from './shared/components/folio-combobox/folio-combobox.component';
+import { PrioridadBadgeComponent } from './shared/components/prioridad-badge/prioridad-badge.component';
+import { FechaCortaPipe } from './shared/pipes/fecha-corta.pipe';
 import { RecuperarContrasenaComponent } from './pages/recuperar-contrasena/recuperar-contrasena/recuperar-contrasena.component';
 
 
@@ -58,6 +61,9 @@ import { RecuperarContrasenaComponent } from './pages/recuperar-contrasena/recup
     StatusBadgeComponent,
     DireccionAutocompleteComponent,
     AgenteComboboxComponent,
+    FolioComboboxComponent,
+    PrioridadBadgeComponent,
+    FechaCortaPipe,
     FaqComponent,
     EstadoReclamoComponent,
     ModificarReclamoComponent,

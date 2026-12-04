@@ -33,7 +33,8 @@ describe('AuthService', () => {
       await firstValueFrom(service.registrarAgente({
         nombre: 'Agente Nuevo',
         email: 'Nuevo@NYC.gov',
-        password: '123456'
+        password: '123456',
+        idnyc: '300400501'
       }));
 
       const nueva = service.obtenerAgentesGestion().find(cuenta => cuenta.email === 'nuevo@nyc.gov');
@@ -55,7 +56,8 @@ describe('AuthService', () => {
       await expectAsync(firstValueFrom(service.registrarAgente({
         nombre: 'Otro Agente',
         email: 'agente@gmail.com',
-        password: '123456'
+        password: '123456',
+        idnyc: '300400502'
       }))).toBeRejectedWithError('Ya existe una cuenta con ese correo.');
     });
 
@@ -72,14 +74,15 @@ describe('AuthService', () => {
       await expectAsync(firstValueFrom(service.iniciarSesion({
         email: 'inactivo@nyc.gov',
         password: '123456'
-      }))).toBeRejectedWithError('Tu cuenta está desactivada. Contacta al administrador.');
+      }))).toBeRejectedWithError('Su cuenta está desactivada. Contacte al administrador.');
     });
 
     it('elimina las cuentas creadas y nunca la propia', async () => {
       await firstValueFrom(service.registrarAgente({
         nombre: 'Agente Temporal',
         email: 'temporal@nyc.gov',
-        password: '123456'
+        password: '123456',
+        idnyc: '300400503'
       }));
 
       const nueva = service.obtenerAgentesGestion().find(cuenta => cuenta.email === 'temporal@nyc.gov');
@@ -89,7 +92,7 @@ describe('AuthService', () => {
       expect(service.obtenerAgentesGestion().some(cuenta => cuenta.id === nueva!.id)).toBeFalse();
 
       await firstValueFrom(service.iniciarSesion({ email: 'admin@gmail.com', password: '123456' }));
-      expect(() => service.eliminarAgente(2)).toThrowError('No puedes eliminar tu propia cuenta.');
+      expect(() => service.eliminarAgente(2)).toThrowError('No puede eliminar su propia cuenta.');
     });
 
     it('permite eliminar la cuenta base del agente y libera su correo', async () => {
@@ -112,8 +115,21 @@ describe('AuthService', () => {
       await expectAsync(firstValueFrom(service.registrarAgente({
         nombre: 'Agente Nuevo',
         email: 'agente@gmail.com',
-        password: '123456'
+        password: '123456',
+        idnyc: '100200303'
       }))).toBeResolved();
+    });
+
+    it('pide un IDNYC válido y que no esté usado por otra cuenta', async () => {
+      const crear = (idnyc: string, email: string) => firstValueFrom(service.registrarAgente({
+        nombre: 'Agente Nuevo', email, password: '123456', idnyc
+      }));
+
+      await expectAsync(crear('1234', 'a1@nyc.gov')).toBeRejectedWithError('El IDNYC debe tener 9 dígitos.');
+      // IDNYC del ciudadano de prueba
+      await expectAsync(crear('100 200 301', 'a2@nyc.gov')).toBeRejectedWithError('Ya existe una cuenta con ese IDNYC.');
+      await crear('300 400 509', 'a3@nyc.gov');
+      await expectAsync(crear('300400509', 'a4@nyc.gov')).toBeRejectedWithError('Ya existe una cuenta con ese IDNYC.');
     });
 
     it('no permite eliminar una cuenta de administrador', async () => {
@@ -169,8 +185,37 @@ describe('AuthService', () => {
 
     it('sus correos no se pueden volver a registrar', async () => {
       await expectAsync(firstValueFrom(service.registrarCiudadano({
-        nombre: 'Otra persona', email: 'ciudadano2@gmail.com', password: '123456'
+        nombre: 'Otra persona', email: 'ciudadano2@gmail.com', password: '123456',
+        idnyc: '555666777'
       }))).toBeRejected();
+    });
+  });
+
+  describe('registro con IDNYC', () => {
+    const registrar = (idnyc: string, email = 'nuevo@example.com') =>
+      firstValueFrom(service.registrarCiudadano({
+        nombre: 'Persona Nueva', email, password: '123456', idnyc, telefono: ' +12125559999 '
+      }));
+
+    beforeEach(() => localStorage.removeItem('usuarios_registrados'));
+    afterEach(() => localStorage.removeItem('usuarios_registrados'));
+
+    it('guarda el IDNYC sin espacios y el teléfono', async () => {
+      await registrar('987 654 321');
+      const guardadas = JSON.parse(localStorage.getItem('usuarios_registrados') ?? '[]');
+      expect(guardadas[0].idnyc).toBe('987654321');
+      expect(guardadas[0].telefono).toBe('+12125559999');
+    });
+
+    it('rechaza un IDNYC inválido', async () => {
+      await expectAsync(registrar('12345')).toBeRejectedWithError('El IDNYC debe tener 9 dígitos.');
+    });
+
+    it('no permite dos cuentas con el mismo IDNYC', async () => {
+      await expectAsync(registrar('100200301')).toBeRejectedWithError('Ya existe una cuenta con ese IDNYC.');
+      await registrar('987654321');
+      await expectAsync(registrar('987654321', 'otro@example.com'))
+        .toBeRejectedWithError('Ya existe una cuenta con ese IDNYC.');
     });
   });
 });
