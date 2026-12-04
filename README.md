@@ -348,10 +348,15 @@ Desde la carpeta `gestionReportes/`:
 
 | Integrante | GitHub |
 |---|---|
-| _Nombre_ | _@usuario_ |
+| Paul Céspedes | [@paulppcm](https://github.com/paulppcm) |
+| Maximiliano Burgos | [@maximilianoburgospenailillo-svg](https://github.com/maximilianoburgospenailillo-svg) |
+| Germán Castro | [@ChermanWest](https://github.com/ChermanWest) |
+| Claudio Pinazo | [@CPN21](https://github.com/CPN21) |
+| Benjamín Aguilera | [@Benjamin-Ag11](https://github.com/Benjamin-Ag11) |
+| Fernanda Tobar | [@fernandatobar](https://github.com/fernandatobar) |
+| José Quispe | [@programvic08](https://github.com/programvic08) |
 
 ---
-
 <a id="licencia"></a>
 
 ## <img src="https://api.iconify.design/lucide/scale.svg?color=%23008ccb" width="20" height="20" alt=""> Licencia
